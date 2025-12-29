@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <title>OTP Nokos — RENZO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --primary: #935EB2;
+            --sidebar-bg: #7D54BB;
+            --white: #fff;
+            --muted: #7f8894;
+            --card-bg: #fff;
+            --purple-top: #7D54BB;
+            --purple-mid: #935EB2;
+            --red: #ff6b6b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+            font-size: 14px; font-weight: 600;
+            background: var(--bg); color: var(--primary);
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            padding-top: 16px; padding-bottom: 20px; overflow-x: hidden;
+        }
+        /* Top Header */
+        .top-header {
+          width: 100%; max-width: 1000px;
+          height:50px;
+          display: flex; justify-content: space-between; align-items: center;
+          padding: 16px; margin-bottom: 16px;
+          position: sticky; top: 0; background: var(--bg); z-index: 1080;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .top-left {
+          display: flex; align-items: center; gap: 8px;
+          color: var(--primary); font-weight: 600; font-size: 25px; cursor: pointer;
+        }
+        .top-right { display: flex; align-items: center; gap: 12px; position: relative; }
+        .user-icon-wrapper {
+          width: 36px; height: 36px; background: var(--primary); border-radius: 50%;
+          display: flex; align-items: center; justify-content: center; color: white;
+          cursor: pointer;
+        }
+        .btn {
+          background: var(--primary); color: var(--white); border: none;
+          padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600;
+        }
+        /* Sidebar */
+        .sidebar {
+          position: fixed; top: 0; left: 0; width: 1000px; height: 100vh;
+          background: var(--sidebar-bg); z-index: 1100;
+          transition: transform .32s cubic-bezier(.2,.9,.2,1);
+          padding: 20px 16px; box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+          overflow-y: auto; display: flex; flex-direction: column; gap: 1px;
+          transform: translateX(-100%);
+          will-change: transform;
+        }
+        .sidebar.active { transform: translateX(0); }
+        .sidebar-logo { width:100%; max-width:180px; margin-bottom:10px; color:white; font-size:24px; font-weight:700; text-align:center; }
+        .sidebar-section-title {
+          color: white; font-size: 14px; font-weight: 600; margin: 20px 0 8px 0;
+          display: flex; align-items: center; gap: 8px;
+        }
+        .sidebar-menu-item {
+          color: white; text-decoration: none; padding: 10px 16px; border-radius: 8px;
+          display: flex; align-items: center; gap: 8px;
+          margin-bottom: 4px; font-size: 13px; font-weight: 500;
+          transition: background .18s, transform .12s;
+        }
+        .sidebar-menu-item:hover:not(.static) {
+          background: rgba(255,255,255,0.08);
+          transform: translateX(4px);
+        }
+        .sidebar-menu-item.static {
+          cursor: default;
+          opacity: 0.95;
+        }
+        .sidebar-menu-item.active {
+          background: rgba(255,255,255,0.12);
+          position: relative;
+        }
+        .sidebar-menu-item.active::before {
+          content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+          background: white; opacity: 0.8; border-top-right-radius: 4px; border-bottom-right-radius: 4px;
+        }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1090; display: none; opacity: 0.5; transition: opacity .2s; }
+        .sidebar-overlay.active { display: block; }
+        /* Main page content */
+        .dashboard-title { font-size: 22px; font-weight: 700; color: var(--primary); width: 100%; max-width: 1000px; padding: 0 16px; margin-bottom: 16px; text-align:left; }
+        .container { display:flex; flex-direction:column; align-items:center; width:100%; max-width:1000px; gap:16px; padding:0 16px; }
+        .otp-card {
+            width: 100%; max-width: 720px; background: white; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); display:flex; flex-direction:column; gap:12px;
+        }
+        .otp-title { font-size: 20px; font-weight: 700; color: var(--primary); text-align: center; }
+        .alert-box { background: #fff; border: 1px solid var(--red); border-radius: 8px; padding: 12px; color: var(--red); font-size: 13px; line-height:1.4; text-align:left; }
+        /* New layout for empty vs data states */
+        .states-container {
+            display: flex;
+            width: 100%;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .state-section {
+            display: none;
+            flex: 1;
+        }
+        .state-section.active {
+            display: block;
+        }
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            height: 100%;
+            text-align: center;
+        }
+        .empty-state p {
+            font-size: 18px;
+            margin: 20px 0;
+            color: var(--muted);
+        }
+        .data-state .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .order-service {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .order-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        .input-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+        }
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .input-field:read-only {
+            background: #f8f8f8;
+        }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-action {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-resend {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-cancel {
+            background: var(--red);
+            color: white;
+        }
+        /* OTP Loading Spinner */
+        .otp-spinner {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          border: 2px solid rgba(147, 94, 178, 0.3);
+          border-top-color: #935EB2;
+          border-radius: 50%;
+          animation: otp-spin 1s linear infinite;
+        }
+        @keyframes otp-spin {
+          to { transform: rotate(360deg); }
+        }
+.otp-loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* ← ubah ke kanan */
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f8f8f8;
+  font-size: 14px;
+  color: var(--muted);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+        @media (max-width: 768px) {
+            .states-container {
+                flex-direction: column;
+            }
+            .state-section {
+                width: 100%;
+            }
+        }
+        /* --- profile-dropdown & logout modal styles (from requested code) --- */
+        .profile-dropdown {
+          position: absolute; right: 0; top: 56px; width:320px;
+          background: var(--card-bg); border-radius:12px; box-shadow:0 14px 30px rgba(16,24,40,0.12);
+          padding:12px; display:none; z-index:2000;
+        }
+        .profile-dropdown.active { display:block; }
+        .profile-head { padding:8px 12px; border-radius:8px; background:transparent; display:flex; flex-direction:column; gap:6px; }
+        .profile-name { font-weight:700; color:#222; }
+        .profile-email { font-size:13px; color:var(--muted); opacity:0.95; }
+        .divider { height:1px; background:#f0f0f3; margin:8px 0; border-radius:2px; }
+        .saldo-row { display:flex; align-items:center; gap:10px; padding:8px 12px; }
+        .saldo-label { font-size:14px; color:var(--muted); }
+        .saldo-value { font-weight:700; color:#111; }
+        .dropdown-link { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#333; text-decoration:none; font-weight:600; }
+        .dropdown-link:hover { background: rgba(147,94,178,0.06); }
+        .dropdown-logout { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#d04545; cursor: pointer; font-weight:700; }
+        .dropdown-logout:hover { background: rgba(208,77,77,0.06); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.42); display: none; align-items: center; justify-content: center; z-index:3000; }
+        .modal-overlay.active { display:flex; }
+        .modal {
+          width: 92%; max-width: 420px; background: white; border-radius: 12px; padding: 18px;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: left;
+        }
+        .modal h3 { margin-bottom:8px; font-size:18px; color:var(--primary); }
+        .modal p { margin-bottom:18px; color:#555; font-size:14px; }
+        .modal .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+        .modal .btn-cancel { background: #f0f0f3; color: #333; border: none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+        .modal .btn-confirm { background: var(--primary); color: white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700; }
+        /* success badge */
+        .status-badge {
+          display:inline-block; padding:6px 8px; border-radius:999px; font-weight:700; font-size:12px;
+          background: rgba(125, 191, 103, 0.12); color: #2d7a2a; border: 1px solid rgba(125,191,103,0.18);
+        }
+
+        /* Processing overlay (center spinner) */
+        .processing-overlay {
+          position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+          background: rgba(0,0,0,0.45); z-index: 4000;
+        }
+        .processing-overlay.active { display:flex; }
+        .processing-box {
+          background: white; border-radius: 12px; padding: 20px 26px; display:flex; gap:12px; align-items:center;
+          box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+        }
+        .processing-text { font-weight: 700; color: #222; font-size: 14px; }
+    </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-logo">RENZO</div>
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:apps" style="font-size:16px; color:white;"></span>
+      LAYANAN
+    </div>
+    <div class="sidebar-section-title" style="pointer-events: none; background: transparent; cursor: default;">
+      <span class="iconify" data-icon="mdi:rocket" style="font-size:16px; color:white;"></span>
+      Suntik Sosmed
+    </div>
+    <a href="/order-suntik-sosmed" class="sidebar-menu-item">Order Suntik Sosmed</a>
+    <a href="/riwayat-suntik-sosmed" class="sidebar-menu-item">Riwayat Suntik Sosmed</a>
+    <a href="/panduan-suntik-sosmed" class="sidebar-menu-item">Panduan Suntik Sosmed</a>
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:phone" style="font-size:16px; color:white;"></span>
+      NOKOS
+    </div>
+    <a href="/order-nokos" class="sidebar-menu-item">Order Nokos</a>
+    <a href="/otp-nokos" class="sidebar-menu-item active">Otp Nokos</a>
+    <a href="/riwayat-nokos" class="sidebar-menu-item">Riwayat Nokos</a>
+    <a href="/panduan-nokos" class="sidebar-menu-item">Panduan Nokos</a>
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:wallet" style="font-size:16px; color:white;"></span>
+      SALDO & TRANSAKSI
+    </div>
+    <a href="/deposit" class="sidebar-menu-item">DEPOSIT</a>
+    <a href="/riwayat-deposit" class="sidebar-menu-item">RIWAYAT DEPOSIT</a>
+    <div class="_drag_close_handle" aria-hidden="true"></div>
+  </div>
+  <!-- Sidebar overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+  <!-- TOP HEADER -->
+  <div class="top-header">
+    <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:30px; cursor:pointer;"></span>
+      <span>Menu</span>
+    </div>
+    <div class="top-right">
+      <div id="profileBtn" class="user-icon-wrapper" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Akun saya">
+        <span class="iconify" data-icon="mdi:account" style="font-size:20px; color:white;"></span>
+      </div>
+      <!-- PROFILE DROPDOWN -->
+      <div id="profileDropdown" class="profile-dropdown" role="menu" aria-hidden="true">
+        <div class="profile-head">
+          <div class="profile-name" id="ddName">-</div>
+          <div class="profile-email" id="ddEmail">-</div>
+        </div>
+        <div class="divider"></div>
+        <div class="saldo-row" aria-hidden="false">
+          <div class="saldo-label">Sisa Saldo :</div>
+          <div class="saldo-value" id="ddSaldo">Rp 0</div>
+        </div>
+        <div class="divider"></div>
+        <a class="dropdown-link" href="/pengaturan-akun" id="ddSettings">
+          <span class="iconify" data-icon="mdi:cog-outline" style="font-size:18px;color:#666"></span>
+          <span>Pengaturan Akun</span>
+        </a>
+        <div style="height:6px"></div>
+        <div class="dropdown-logout" id="ddLogout" role="menuitem">
+          <span class="iconify" data-icon="mdi:exit-to-app" style="font-size:18px;color:#d04545"></span>
+          <span>Keluar</span>
+        </div>
+      </div>
+      <!-- END PROFILE DROPDOWN -->
+    </div>
+  </div>
+  <h1 class="dashboard-title">OTP NOKOS</h1>
+  <div class="container">
+    <div class="otp-card" role="main" aria-labelledby="otpHeading">
+      <div id="otpHeading" class="otp-title">OTP NOKOS</div>
+      <div class="alert-box">
+        Di bawah ini ada semua pesanan aktif (pending / processing). Setelah kamu memasukkan nomor ke platform sesuai layanan (contohnya, nomor WhatsApp dimasukkan ke aplikasi WhatsApp), tekan Siap.
+      </div>
+      <div class="states-container">
+        <div id="emptyState" class="state-section">
+          <div class="empty-state">
+            <p>Tidak ada pesanan yang aktif</p>
+            <button class="btn" id="orderBtn">
+              <span class="iconify" data-icon="mdi:cart" style="font-size:18px; margin-right:8px;"></span>Order
+            </button>
+          </div>
+        </div>
+        <div id="dataState" class="state-section">
+          <div class="data-state"></div>
+          <!-- intentionally no header text here (as requested) -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- LOGOUT Modal -->
+  <div id="logoutModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDesc">
+      <h3 id="logoutTitle">Konfirmasi Logout</h3>
+      <p id="logoutDesc">Apakah Anda yakin ingin keluar dari akun?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">Batal</button>
+        <button class="btn-confirm" id="modalConfirm">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Confirm Modal (shared) -->
+  <div id="cancelConfirmOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cancelConfirmTitle" aria-describedby="cancelConfirmDesc">
+      <h3 id="cancelConfirmTitle">Konfirmasi Batalkan Pesanan</h3>
+      <p id="cancelConfirmDesc">Apakah Anda yakin ingin membatalkan pesanan ini sekarang?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelConfirmNo">Batal</button>
+        <button class="btn-confirm" id="cancelConfirmYes">Batalkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cannot Cancel Modal -->
+  <div id="cannotCancelOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cannotCancelTitle" aria-describedby="cannotCancelDesc">
+      <h3 id="cannotCancelTitle">Tidak Bisa Dibatalkan</h3>
+      <p id="cannotCancelDesc">Pesanan ini sudah sukses (OTP diterima). Pesanan tidak dapat dibatalkan.</p>
+      <div class="modal-actions">
+        <button class="btn-confirm" id="cannotCancelOk">Oke</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing overlay (center spinner shown during cancel request) -->
+  <div id="processingOverlay" class="processing-overlay" aria-hidden="true" role="status" aria-live="polite">
+    <div class="processing-box" role="dialog" aria-modal="true">
+      <div class="otp-spinner" aria-hidden="true"></div>
+      <div class="processing-text">Memproses pembatalan...</div>
+    </div>
+  </div>
+
+
+  <!-- load JS -->
+  <script src="/assets/otp-nokos.js" defer></script>
+</body>
+</html>

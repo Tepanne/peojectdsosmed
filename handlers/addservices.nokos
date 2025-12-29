@@ -1,0 +1,164 @@
+// handlers/addServiceNokos.js
+// Exports a factory that returns Express handler:
+// deps must include:
+// { readAdaOtpKey, fetchFunc, ADA_BASE, findLayananRowByIdAndService, updateLayananRowByRowNumber, appendLayananRow, isSheetsReady }
+module.exports = (deps) => {
+  const {
+    readAdaOtpKey,
+    fetchFunc,
+    ADA_BASE,
+    findLayananRowByIdAndService,
+    updateLayananRowByRowNumber,
+    appendLayananRow,
+    isSheetsReady
+  } = deps;
+
+  return async function addServiceNokosHandler(req, res) {
+    try {
+      if (!isSheetsReady()) return res.status(500).json({ ok: false, error: 'sheets_unavailable' });
+
+      // frontend should send:
+      // { service_id: "<countryId>", profit: "100", svc_id: "<optional service id>" }
+      const { service_id: maybeCountryId, profit, svc_id: overrideSvcId } = req.body;
+      if (!maybeCountryId || typeof profit === 'undefined') return res.json({ ok: false, error: 'invalid' });
+
+      const key = readAdaOtpKey();
+      if (!key) return res.status(400).json({ ok: false, error: 'no_api_key' });
+      if (!fetchFunc) return res.status(500).json({ ok: false, error: 'no_fetch' });
+
+      const targetCountryId = String(maybeCountryId).trim();
+      const svcOverride = (overrideSvcId && String(overrideSvcId).trim()) ? String(overrideSvcId).trim() : '';
+
+      // helper: fetch and return { res, text, json } for better error logging
+      async function fetchWithBody(url) {
+        const r = await fetchFunc(url);
+        let text = '';
+        try { text = await r.text(); } catch (e) { text = '<failed to read body>'; }
+        let json = null;
+        try { json = JSON.parse(text); } catch (e) { json = null; }
+        return { res: r, text, json };
+      }
+
+      let processed = 0;
+      let updated = 0;
+      let appended = 0;
+
+      // now accept svcIcon and serviceText (svcIcon will be written into column I)
+      async function processCountriesArray(svcId, countries, serviceText = '', svcIcon = '') {
+        for (const c of countries) {
+          if (String(c.id) === targetCountryId) {
+            const id_country = String(c.id || '');
+            const service_id = String(svcId || '');
+            const country = c.name || '';
+            const service_name = svcId && serviceText ? serviceText : (c.service_text || svcId || '');
+            const original_price_num = (typeof c.price !== 'undefined') ? Number(c.price) : NaN;
+            const original_price = Number.isFinite(original_price_num) ? original_price_num : (c.price_formatted || '');
+            const profit_num = Number(String(profit).replace(/[^\d.-]/g, '')) || 0;
+            const total_num = (Number.isFinite(original_price_num) ? (original_price_num + profit_num) : '');
+            const stock = (typeof c.stock !== 'undefined') ? String(c.stock) : '';
+            // ICON goes to column I (index 8)
+            const icon = svcIcon || (c.icon || '');
+            const available = (typeof c.available !== 'undefined') ? (c.available ? 'TRUE' : 'FALSE') : '';
+
+            const rowValues = [
+              id_country,      // A
+              service_id,      // B
+              country,         // C
+              service_name,    // D
+              original_price,  // E
+              String(profit_num), // F
+              String(total_num),  // G
+              stock,           // H
+              icon,            // I <-- icon link here
+              available        // J
+            ];
+
+            const found = await findLayananRowByIdAndService(id_country, service_id);
+            if (found) {
+              await updateLayananRowByRowNumber(found.rowIndexAbsolute, rowValues);
+              updated++;
+            } else {
+              await appendLayananRow(rowValues);
+              appended++;
+            }
+            processed++;
+          }
+        }
+      }
+
+      // If svcOverride provided -> single countries request only (and try to get svc icon/text first)
+      if (svcOverride) {
+        try {
+          // Try to get service list to obtain icon/text for svcOverride (so we can write icon to sheet)
+          let svcIcon = '';
+          let svcText = '';
+          try {
+            const servicesUrl = `${ADA_BASE}/services?apikey=${encodeURIComponent(key)}`;
+            const sr = await fetchFunc(servicesUrl);
+            if (sr && sr.ok) {
+              const sj = await sr.json().catch(() => null);
+              if (sj && Array.isArray(sj.data)) {
+                const foundSvc = sj.data.find(x => String(x.id) === String(svcOverride));
+                if (foundSvc) {
+                  svcIcon = foundSvc.icon || '';
+                  svcText = foundSvc.text || '';
+                }
+              }
+            }
+          } catch (errSvcMeta) {
+            console.warn('Could not fetch services metadata for svcOverride (non-fatal):', errSvcMeta && errSvcMeta.message);
+          }
+
+          const url = `${ADA_BASE}/services/${encodeURIComponent(svcOverride)}/countries?apikey=${encodeURIComponent(key)}`;
+          const { res: cResp, text: bodyText, json: cJson } = await fetchWithBody(url);
+          if (!cResp.ok) {
+            console.warn(`Single-service countries fetch failed for ${svcOverride}: ${cResp.status} ${cResp.statusText} — body: ${bodyText}`);
+            return res.status(502).json({ ok: false, error: 'bad_gateway_single_service', status: cResp.status, body: bodyText });
+          }
+          const countries = (cJson && cJson.data && cJson.data.countries) ? cJson.data.countries : [];
+          await processCountriesArray(svcOverride, countries, svcText, svcIcon);
+          if (processed === 0) return res.json({ ok: false, error: 'not_found' });
+          return res.json({ ok: true, processed, updated, appended });
+        } catch (err) {
+          console.error('single svc countries fetch error', err && err.message);
+          return res.status(500).json({ ok: false, error: 'server', detail: err && err.message });
+        }
+      }
+
+      // Fallback: iterate services (legacy) but keep body logging on failures
+      const servicesUrl = `${ADA_BASE}/services?apikey=${encodeURIComponent(key)}`;
+      const servicesResp = await fetchFunc(servicesUrl);
+      if (!servicesResp.ok) return res.status(502).json({ ok: false, error: 'bad_gateway_services' });
+      const servicesJson = await servicesResp.json();
+      if (!servicesJson || !servicesJson.success || !Array.isArray(servicesJson.data)) {
+        return res.status(500).json({ ok: false, error: 'invalid_services_response' });
+      }
+      const services = servicesJson.data;
+
+      for (const svc of services) {
+        try {
+          const countriesUrl = `${ADA_BASE}/services/${encodeURIComponent(svc.id)}/countries?apikey=${encodeURIComponent(key)}`;
+          const { res: cResp, text: bodyText, json: cJson } = await fetchWithBody(countriesUrl);
+          if (!cResp.ok) {
+            console.warn(`Skipping service ${svc.id} - countries fetch failed: ${cResp.status} ${cResp.statusText} — body: ${bodyText}`);
+            continue;
+          }
+          const countries = (cJson && cJson.data && cJson.data.countries) ? cJson.data.countries : [];
+          // pass svc.icon so icon gets written to column I
+          await processCountriesArray(svc.id, countries, svc.text || '', svc.icon || '');
+        } catch (errInner) {
+          console.warn('Error fetching countries for service', svc.id, errInner && errInner.message);
+          continue;
+        }
+      }
+
+      if (processed === 0) {
+        return res.json({ ok: false, error: 'not_found' });
+      }
+      return res.json({ ok: true, processed, updated, appended });
+    } catch (err) {
+      console.error('/add-service-nokos error', err && err.message);
+      return res.status(500).json({ ok: false, error: 'server', detail: err && err.message });
+    }
+  };
+};

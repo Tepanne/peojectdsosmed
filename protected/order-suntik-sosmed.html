@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Order Suntik Sosmed — RENZO (Updated)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+  <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+  <style>
+    :root { --bg:#f5f7fa; --primary:#935EB2; --sidebar-bg:#7D54BB; --white:#fff; --muted:#7f8894; --card-bg:#fff; --estimasi-bg:#E8D3F9; --success:#16a085; --purple-top:#7D54BB; --purple-mid:#935EB2; --shadow:0 8px 18px rgba(0,0,0,0.12); }
+    *{box-sizing:border-box;margin:0;padding:0} html,body{height:100%}
+    html,body{touch-action:manipulation; -ms-touch-action:manipulation; -webkit-user-select:none; user-select:none}
+    body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;font-size:14px;font-weight:600;background:var(--bg);color:var(--primary);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding-top:16px;padding-bottom:20px;overflow-x:hidden}
+
+    /* Top Header */
+    .top-header{width:100%;max-width:1000px;height:50px;display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:16px;position:sticky;top:0;background:var(--bg);z-index:1080;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+    .top-left{display:flex;align-items:center;gap:8px;color:var(--primary);font-weight:600;font-size:25px;cursor:pointer}
+    .top-right{display:flex;align-items:center;gap:12px;position:relative}
+    .user-icon-wrapper{width:36px;height:36px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;cursor:pointer}
+
+    /* Sidebar
+       Updated to match the previous sidebar changes you asked for:
+       - Icons moved closer to left edge
+       - Text padding reduced so text sits nearer the icons
+       - sidebar padding reduced so whole menu shifts left
+    */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 300px; height: 100vh;
+      background: var(--sidebar-bg); z-index: 1100;
+      transition: transform .32s cubic-bezier(.2,.9,.2,1);
+      padding: 20px 8px; box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; gap: 1px;
+      transform: translateX(-100%);
+      will-change: transform;
+
+      /* make sidebar vertically scrollable */
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sidebar.active { transform: translateX(0); }
+
+    /* Brand / Logo (CENTERED, BIG, transparent-friendly) */
+    .sidebar-brand {
+      width:100%;
+      margin: 0 0 12px 0;
+      text-align: center;
+      display:block;
+      position: relative;
+      overflow: visible;
+      pointer-events: none;
+      padding-left: 4px;
+    }
+    .sidebar-brand img {
+      width: calc(100% - 24px);
+      max-width: none;
+      height: auto;
+      display: block;
+      margin: -8px auto 12px;
+      padding: 0;
+      border-radius: 6px;
+      box-shadow: none;
+      -webkit-user-drag: none;
+      image-rendering: -webkit-optimize-contrast;
+      position: relative;
+      left: 0;
+      transform: none;
+      z-index: 1150;
+      pointer-events: auto;
+      object-fit: contain;
+      max-height: 80px; /* <-- ukuran logo diperkecil */
+    }
+
+    /*
+      Make sidebar-section-title and sidebar-menu-item texts align exactly:
+      - Icons (if present) sit at left:8px
+      - Text content starts at 40px
+    */
+    .sidebar-section-title {
+      position: relative;            /* allow absolute icon */
+      padding-left: 40px;           /* align text start with menu items */
+      color: white; font-size: 14px; font-weight: 600; margin: 12px 0 8px 0;
+      /* remove flex layout so absolute icon can align the same as menu icons */
+      display: block;
+      line-height: 1.2;
+      z-index: 1200;
+      pointer-events: none;
+      text-transform: none;
+    }
+
+    /* icon inside section title - absolute left to match menu icons */
+    .sidebar-section-title .iconify {
+      position: absolute;
+      left: 8px; /* same as menu item icons */
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      font-size: 18px;
+      flex-shrink: 0;
+      color: white;
+    }
+
+    /* Ensure icons inside sidebar menu items are consistently centered */
+    .sidebar-menu-item {
+      color: white; text-decoration: none; padding: 10px 16px;
+      border-radius: 8px;
+      display: block; /* keep block so absolute icon works better */
+      align-items: center; gap: 8px;
+      margin-bottom: 4px; font-size: 13px; font-weight: 500;
+      transition: background .18s, transform .12s;
+      z-index: 1200;
+      pointer-events: auto;
+      line-height: 1;
+      position: relative;            /* <-- added so icon can be absolutely positioned */
+      padding-left: 40px;            /* <-- reserve space for left-most icon (matches section title) */
+      min-height: 36px;              /* ensure vertical centering room */
+      display: block;
+    }
+    .sidebar-menu-item:hover:not(.static) {
+      background: rgba(255,255,255,0.08);
+      transform: translateX(4px);
+    }
+    .sidebar-menu-item.static { cursor: default; opacity: 0.95; }
+    .sidebar-menu-item.active { background: rgba(255,255,255,0.12); position: relative; }
+    .sidebar-menu-item.active::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+      background: white; opacity: 0.8; border-top-right-radius: 4px; border-bottom-right-radius: 4px;
+    }
+
+    /* position icons absolutely so they sit at the far left of the menu area */
+    .sidebar-menu-item .iconify {
+      position: absolute;
+      left: 8px; /* distance from sidebar left edge (including sidebar padding) */
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1090;display:none;opacity:0.5;transition:opacity .2s}
+    .sidebar-overlay.active{display:block}
+
+    /* Dashboard / Order page (tidak berubah fungsional) */
+    .dashboard-title{font-size:22px;font-weight:700;color:var(--primary);width:100%;max-width:1000px;padding:0 16px;margin-bottom:16px;text-align:left}
+    .container{display:flex;flex-direction:column;align-items:center;width:100%;max-width:1000px;gap:16px;padding:0 16px}
+    .order-section{Width:100%;max-width:720px;background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:12px}
+    .order-title{font-size:32px;color:var(--primary);text-align:center;line-height:1;display:block;margin-bottom:6px}
+    .order-title .order-sub{display:block;font-weight:500;font-size:18px;letter-spacing:1px}
+    .order-title .order-main{display:block;font-weight:900;font-size:34px;letter-spacing:1px;margin-top:4px}
+
+    .form-group{display:flex;flex-direction:column;gap:8px}
+    .form-label{font-size:14px;font-weight:600;color:var(--primary)}
+    .form-select,.form-input,textarea{width:100%;padding:12px;border:1px solid #935EB2;border-radius:8px;font-size:14px;font-weight:600;color:#935EB2;background:#fff;outline:none;font-family:'SF Pro Text', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    .form-input::placeholder, textarea::placeholder { color: var(--primary); font-weight:600; font-family:'SF Pro Text', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    textarea.form-input, textarea.form-input:focus { color: var(--primary); font-weight:600; font-family:'SF Pro Text', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+    .service-select-btn{width:100%;padding:12px 44px 12px 12px;border-radius:8px;border:1px solid #935EB2;background:#fff;color:var(--primary);font-weight:600;cursor:pointer;text-align:left;position:relative;display:flex;align-items:center;gap:8px}
+    .service-select-btn .label{display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:2px}
+    .service-select-btn .triangle{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-weight:700;font-size:14px;line-height:1}
+
+    .desc-dropdown { width:100%;display:flex;align-items:center;gap:12px;max-height:46px;padding:12px 44px 12px 12px;border-radius:8px;border:1px solid #935EB2;background:var(--estimasi-bg);color:var(--primary);cursor:pointer;margin-top:6px;box-shadow:0 6px 10px rgba(16,24,40,0.06);font-weight:600;position:relative;min-height:44px;overflow:visible }
+    .desc-dropdown .desc-left { display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0; }
+    .desc-dropdown .desc-icon { width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#935EB2;color:#fff;font-weight:700;font-size:14px; flex:0 0 32px; line-height:1; }
+    .desc-dropdown .desc-triangle { position:absolute; right:12px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:16px; color:var(--muted); transition: transform .22s ease; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
+    .desc-dropdown.open .desc-triangle { transform: translateY(-50%) rotate(180deg); }
+
+    .desc-card { background:#fff; border-radius:10px; border:1px solid rgba(147,94,178,0.12); box-shadow:0 10px 26px rgba(16,24,40,0.06); margin-top:8px; overflow:hidden; max-height:0; transition:max-height .32s cubic-bezier(.2,.9,.2,1), padding .28s ease; padding:0 12px; }
+    .desc-card.open { padding:14px 12px; max-height:420px; }
+    .desc-card .desc-content { color:var(--primary); font-weight:600; line-height:1.5; white-space:pre-wrap; }
+    .desc-card .desc-bottom { margin-top:14px; font-weight:800; color:var(--primary); text-align:left; }
+
+    .service-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:3050}
+    .service-modal-overlay.active{display:flex}
+    .service-modal{width:92%;max-width:520px;background:var(--card-bg);border-radius:12px;padding:12px 14px 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+    .service-search{display:flex;gap:8px;margin-bottom:10px}
+    .service-search input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-size:14px;outline:none}
+    .service-search .clear-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--muted)}
+    .service-option{padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.04);margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .service-option:hover{background:rgba(147,94,178,0.06)}
+
+    .svc-info-card{background:linear-gradient(180deg,#fff 0%,#fff 100%);border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(16,24,40,.06);border:1px solid rgba(147,94,178,.06);display:none}
+    .svc-info-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+    .svc-title{font-size:16px;font-weight:900;color:#6a2f79;flex:1 1 auto}
+    .svc-price{font-size:14px;font-weight:900;color:#3d2350;white-space:nowrap}
+    .svc-desc{font-size:13px;color:var(--primary);white-space:pre-wrap;line-height:1.4;margin-bottom:8px}
+    .svc-meta{font-size:13px;color:var(--muted);font-weight:700}
+    .estimasi-card{background:var(--estimasi-bg);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-top:16px}
+    .estimasi-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;align-items:center}
+    .estimasi-total{font-weight:900;margin-top:8px;border-top:1px solid rgba(0,0,0,.04);padding-top:8px}
+
+    .btn-order-full{width:100%;height:56px;background:linear-gradient(to bottom,#C2A2D5 0%,#935EB2 100%);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .small-primary{background:linear-gradient(to bottom,#C2A2D5 0%,#935EB2 100%);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+    .btn-bukti-order{}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:3000}
+    .modal-overlay.active{display:flex}
+    .modal{background:var(--card-bg);border-radius:12px;max-width:980px;padding:16px;box-shadow:0 14px 36px rgba(16,24,40,.18);width:92%}
+    .profile-modal{width:340px;padding:18px;border-radius:10px;background:var(--card-bg);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+    .btn-cancel{background:#f0f0f3;color:#333;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .btn-confirm{background:var(--primary);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+    .receipt-preview-img{width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(16,24,40,.12);background:#111;max-width:900px}
+    .receipt-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+    .download-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:linear-gradient(to bottom,#C2A2D5 0%,#935EB2 100%);Color:#fff;padding:8px 12px;border-radius:8px;font-weight:700}
+    .close-x{background:transparent;border:none;font-size:22px;cursor:pointer}
+    .row-status { font-size:13px; color:#444; font-weight:700; margin-top:6px; }
+    .row-status.pending { color:#f39c12; }
+    .row-status.success { color:#16a085; }
+    .row-status.failed { color:#c0392b; }
+    .progress-bar { width:100%; height:8px; background:#eee; border-radius:8px; overflow:hidden; margin-top:8px; }
+    .progress-bar .progress { height:100%; background:linear-gradient(90deg,#7D54BB,#935EB2); width:0%; transition:width .3s; }
+    @media (pointer:coarse){html,body{touch-action:pan-y}}
+
+    /* Compact overrides */
+    .btn-order-full{ width:auto !important; max-width:300px; height:44px !important; padding:10px 16px !important; font-size:14px !important; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; box-shadow:0 6px 18px rgba(147,94,178,0.12); }
+    @media (max-width:480px){ .btn-order-full{ width:100% !important; max-width:none; } }
+    #linkInput{ min-height:260px; height:auto; max-height:620px; font-size:15px; line-height:1.45; resize:vertical; padding:14px; border-radius:10px; }
+    .form-group > .form-label{ font-size:15px; font-weight:800; color:var(--primary); }
+    .estimasi-row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+    .estimasi-row .estimasi-left { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; color:#4a2a6a; }
+    .estimasi-row .estimasi-right { flex:0 0 auto; text-align:right; white-space:nowrap; font-size:13px; font-weight:800; color:#3d2350; margin-left:12px; }
+    .estimasi-row.estimasi-total .estimasi-left, .estimasi-row.estimasi-total .estimasi-right { font-weight:900; }
+
+    .profile-dropdown { position:absolute; right:0; top:56px; width:320px; background:var(--card-bg); border-radius:12px; box-shadow:0 14px 30px rgba(16,24,40,0.12); padding:12px; display:none; z-index:2000; }
+    .profile-dropdown.active { display:block; }
+    .profile-head{ padding:8px 12px; border-radius:8px; background:transparent; display:flex; flex-direction:column; gap:6px; }
+    .profile-name{ font-weight:700; color:#222; } .profile-email{ font-size:13px; color:var(--muted); opacity:0.95; } .divider{ height:1px; background:#f0f0f3; margin:8px 0; border-radius:2px; } .saldo-row{ display:flex; align-items:center; gap:10px; padding:8px 12px; } .saldo-label{ font-size:14px; color:var(--muted); } .saldo-value{ font-weight:700; color:#111; } .dropdown-link{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#333; text-decoration:none; font-weight:600; } .dropdown-link:hover{ background:rgba(147,94,178,0.06); } .dropdown-logout{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#d04545; cursor:pointer; font-weight:700; } .dropdown-logout:hover{ background:rgba(208,77,77,0.06); }
+
+    ._drag_close_handle { position:absolute; right:0; top:0; width:28px; height:100%; cursor:ew-resize; z-index:1115; background:transparent; touch-action:none; }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <!-- Brand / Logo (image injected by JS) -->
+<!-- Brand / Logo (image injected by JS) -->
+<div class="sidebar-brand" role="banner">
+  <img id="sidebarLogoImg" alt="Logo RENZO" src="" role="button" tabindex="0" aria-label="Beranda" />
+</div>
+
+
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:apps" aria-hidden="true"></span>
+      LAYANAN
+    </div>
+
+    <div class="sidebar-section-title" style="pointer-events: none; background: transparent; cursor: default;">
+      <span class="iconify" data-icon="mdi:rocket" aria-hidden="true"></span>
+      Suntik Sosmed
+    </div>
+
+    <a href="/order-suntik-sosmed" class="sidebar-menu-item active">Order Suntik Sosmed</a>
+    <a href="/riwayat-suntik-sosmed" class="sidebar-menu-item">Riwayat Suntik Sosmed</a>
+    <a href="/panduan-suntik-sosmed" class="sidebar-menu-item">Panduan Suntik Sosmed</a>
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:phone" aria-hidden="true"></span>
+      NOKOS
+    </div>
+    <a href="/order-nokos" class="sidebar-menu-item">Order Nokos</a>
+    <a href="/otp-nokos" class="sidebar-menu-item">Otp Nokos</a>
+    <a href="/riwayat-nokos" class="sidebar-menu-item">Riwayat Nokos</a>
+    <a href="/panduan-nokos" class="sidebar-menu-item">Panduan Nokos</a>
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:wallet" aria-hidden="true"></span>
+      SALDO & TRANSAKSI
+    </div>
+    <a href="/deposit" class="sidebar-menu-item">DEPOSIT</a>
+    <a href="/riwayat-deposit" class="sidebar-menu-item">RIWAYAT DEPOSIT</a>
+
+    <div class="_drag_close_handle" aria-hidden="true"></div>
+  </div>
+
+  <!-- Sidebar overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <!-- TOP HEADER -->
+  <div class="top-header">
+    <div class="top-left" id="hamburgerArea" role="button" tabindex="0"><span class="iconify" data-icon="mdi:menu" style="font-size:30px;cursor:pointer"></span><span>Menu</span></div>
+    <div class="top-right" style="position:relative">
+      <div id="profileBtn" class="user-icon-wrapper" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Akun saya"><span class="iconify" data-icon="mdi:account" style="font-size:20px;color:white"></span></div>
+
+      <!-- PROFILE DROPDOWN -->
+      <div id="profileDropdown" class="profile-dropdown" role="menu" aria-hidden="true">
+        <div class="profile-head">
+          <div class="profile-name" id="ddName">-</div>
+          <div class="profile-email" id="ddEmail">-</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="saldo-row" aria-hidden="false">
+          <div class="saldo-label">Sisa Saldo</div>
+          <div class="saldo-value" id="ddSaldo">Rp 0</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <a class="dropdown-link" href="/pengaturan-akun" id="profileSettings">
+          <span class="iconify" data-icon="mdi:cog-outline" style="font-size:18px;color:#666"></span>
+          <span>Pengaturan Akun</span>
+        </a>
+
+        <div style="height:6px"></div>
+
+        <div class="dropdown-logout" id="profileLogout" role="menuitem">
+          <span class="iconify" data-icon="mdi:exit-to-app" style="font-size:18px;color:#d04545"></span>
+          <span>Keluar</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <h1 class="dashboard-title">Dashboard User</h1>
+
+  <div class="container">
+    <div class="order-section" role="main" aria-labelledby="orderHeading">
+      <!-- Header: ORDER / SUNTIK SOSMED -->
+      <div id="orderHeading" class="order-title" aria-hidden="false">
+        <span class="order-sub">ORDER</span>
+        <span class="order-main">SUNTIK SOSMED</span>
+      </div>
+
+      <div class="form-group">
+        <button id="serviceSelectBtn" class="service-select-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Pilih layanan">
+          <span class="label">-- Pilih Layanan --</span>
+          <span class="triangle" aria-hidden="true">▾</span>
+        </button>
+
+        <button id="descToggleBtn" class="desc-dropdown" aria-expanded="false" type="button">
+          <div class="desc-left">
+            <div class="desc-icon">i</div>
+            <div class="desc-label">Deskripsi sebelum beli</div>
+          </div>
+          <div class="desc-triangle">▾</div>
+        </button>
+
+        <div id="descCard" class="desc-card" aria-hidden="true">
+          <div class="desc-content" id="descCardContent">Silahkan pilih layanan terlebih dahulu!</div>
+          <div class="desc-bottom" id="descCardBottom">Dengan memesan anda telah menyetujui ketentuan kami.</div>
+        </div>
+      </div>
+
+      <div id="serviceInfoCard" class="svc-info-card" role="region" aria-live="polite">
+        <div class="svc-info-row">
+          <div class="svc-title" id="svcTitle">Nama Layanan</div>
+          <div class="svc-price" id="svcPrice">Rp 0,00</div>
+        </div>
+        <div id="svcDesc" class="svc-desc">(Deskripsi)</div>
+        <div class="svc-meta" id="svcMeta">Waktu rata-rata: -</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Daftar link (max 50 link) | jumlah</label>
+        <textarea id="linkInput" class="form-input" placeholder="Masukkan link | Jumlah"></textarea>
+      </div>
+
+      <div class="form-group jumlah-wrapper" style="margin-top:4px;">
+        <input type="number" id="jumlahInput" class="form-input" placeholder="Masukkan jumlah" min="100" max="100000" step="1" />
+        <div class="jumlah-hint-row" aria-hidden="false">
+          <div id="linkMinMaxHint" class="left-hint">Min: 100 | Max: 100000</div>
+          <div id="hargaPerItemHint" class="right-hint">Harga 1: Rp 1,00</div>
+        </div>
+      </div>
+
+      <button class="btn-order-full" id="btnOrderAll"><span class="iconify" data-icon="mdi:cart"></span>&nbsp;Order Semua Baris</button>
+
+      <div class="estimasi-card" id="estimasiCard">
+        <div class="estimasi-title">Estimasi biaya per baris:</div>
+        <div class="estimasi-list" id="estimasiList"></div>
+      </div>
+
+      <div class="order-results-section" id="orderResultsSection" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="section-title">Hasil Order</div>
+          <div style="width:60%">
+            <div class="progress-bar" aria-hidden="true"><div id="globalProgress" class="progress"></div></div>
+          </div>
+        </div>
+        <div class="order-results-list" id="orderResultsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service modal -->
+  <div id="serviceModalOverlay" class="service-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle" aria-hidden="true">
+    <div class="service-modal" role="document">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <button id="serviceModalClose" class="close-x" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="service-search">
+        <input id="serviceSearchInput" type="search" placeholder="Cari layanan..." aria-label="Cari layanan" />
+        <button id="serviceSearchClear" class="clear-btn" title="Bersihkan pencarian" aria-label="Bersihkan pencarian">×</button>
+      </div>
+
+      <div id="serviceOptionsList" role="listbox" aria-label="Daftar layanan">
+        <div style="font-size:13px;color:var(--muted);padding:8px">Memuat layanan...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout modal -->
+  <div id="logoutModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDesc">
+      <h3 id="logoutTitle">Konfirmasi Logout</h3>
+      <p id="logoutDesc">Apakah Anda yakin ingin keluar dari akun?</p>
+      <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end">
+        <button id="modalCancel" class="btn-cancel">Batal</button>
+        <button id="modalConfirm" class="btn-confirm">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt modal -->
+  <div id="receiptModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle" style="max-width:980px;display:flex;flex-direction:column;align-items:center">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 id="receiptTitle" style="margin:0">Resi Pesanan</h3>
+        <button id="receiptCloseX" class="close-x" aria-label="Tutup">&times;</button>
+      </div>
+      <div style="text-align:center;width:100%">
+        <img id="receiptPreview" class="receipt-preview-img" alt="Preview Resi" src="" />
+      </div>
+      <div class="receipt-actions" style="margin-top:12px">
+        <a id="downloadReceiptLink" class="download-btn" download="">
+          <span class="iconify" data-icon="mdi:download" style="font-size:18px"></span>
+          <span>Download</span>
+        </a>
+        <button id="closeReceiptBtn" class="btn-cancel">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <script src="/protected-assets/suntik1.js" defer></script>
+</body>
+</html>

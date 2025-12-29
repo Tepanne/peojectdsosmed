@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Panel — Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --primary: #935EB2;
+            --sidebar-bg: #7D54BB;
+            --white: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            background: var(--bg);
+            color: var(--primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 16px;
+            padding-bottom: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Top header */
+        .top-header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            margin-bottom: 16px;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 1080;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-icon-wrapper {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            z-index: 1100;
+            transition: transform .32s cubic-bezier(.2, .9, .2, 1);
+            padding: 20px 16px;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            transform: translateX(-100%);
+            will-change: transform;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-logo {
+            width: 100%;
+            max-width: 180px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .sidebar-menu-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-menu-item {
+            color: white;
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background .18s, transform .12s;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            position: relative;
+        }
+
+        .sidebar-menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: white;
+            opacity: 0.8;
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1090;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* Main page */
+        .dashboard-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            width: 100%;
+            max-width: 1000px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            gap: 16px;
+            padding: 0 16px;
+        }
+
+        .card-add {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 220px;
+            border: 1px solid var(--primary);
+        }
+
+        .input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        #btnAddUser {
+            width: 100%;
+            height: 44px;
+            background: linear-gradient(to bottom, #C2A2D5 0%, #935EB2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        .search-wrapper {
+            width: 100%;
+            max-width: 460px;
+            height: 44px;
+            position: relative;
+        }
+
+        #q {
+            width: 100%;
+            height: 100%;
+            padding: 0 40px 0 16px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #q::placeholder {
+            color: white !important;
+            opacity: 1 !important;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 18px;
+        }
+
+        .card-list {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .user-card {
+            width: 100%;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-field {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .user-field label {
+            flex: 0 0 70px;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .username-text {
+            margin-left: auto;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .value-input {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn-small {
+            flex: 0 0 auto;
+            height: 36px;
+            background: linear-gradient(to bottom, #C2A2D5 0%, #935EB2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 0 10px;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .error {
+            color: #d04545;
+            font-weight: 600;
+            margin-top: 12px;
+            display: none;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        @media (max-width:360px) {
+            .dashboard-title {
+                font-size: 20px;
+            }
+
+            .input,
+            .value-input,
+            #btnAddUser {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar" aria-hidden="true">
+        <img src="assets/renzo.png" alt="Renzo Logo" class="sidebar-logo" onerror="this.style.display='none'">
+        <div class="sidebar-menu-title">
+            <span class="iconify" data-icon="mdi:menu" style="font-size:20px; color:white;"></span>
+            Menu
+        </div>
+        <a href="/penghasilan" class="sidebar-menu-item">Penghasilan</a>
+        <a href="/admin" class="sidebar-menu-item active">Setting User</a>
+        <a href="/adminnokos" class="sidebar-menu-item">Layanan Nokos Ada OTP</a>
+<a href="/virtusimservice" class="sidebar-menu-item">Layanan nokos virtusim</a>
+        <a href="/adminsuntik" class="sidebar-menu-item">Layanan Suntik</a>
+        <a href="/adminriwayatorder" class="sidebar-menu-item">Riwayat Order Layanan</a>
+        <a href="/admincustomerservice" class="sidebar-menu-item">Customer Services</a>
+        <a href="/adminedittext" class="sidebar-menu-item">Edit Teks</a>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Top header -->
+    <div class="top-header">
+        <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0">
+            <span class="iconify" data-icon="mdi:menu" style="font-size:20px; cursor:pointer;" id="hamburgerIcon"></span>
+            <span>Menu</span>
+        </div>
+        <div class="top-right">
+            <div class="user-icon-wrapper" id="profileBtn">
+                <span class="iconify" data-icon="mdi:account" style="font-size: 20px; color: white;"></span>
+            </div>
+            <button id="btnLogout" class="btn">Logout</button>
+        </div>
+    </div>
+
+    <h1 class="dashboard-title">Dashboard Admin</h1>
+
+    <div class="container">
+        <div class="card-add">
+            <input id="newUsername" class="input" placeholder="Username" />
+            <input id="newPassword" class="input" type="password" placeholder="Password" />
+            <select id="newRole" class="input">
+                <option value="">Pilih Role</option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+            </select>
+            <button id="btnAddUser">Tambah</button>
+        </div>
+
+        <div class="search-wrapper">
+            <input id="q" placeholder="Cari username atau role, lalu tekan Enter" />
+            <span class="search-icon iconify" data-icon="mdi:magnify"></span>
+        </div>
+
+        <div class="card-list">
+            <div id="userList" class="user-list">
+                <div class="user-card empty">
+                    <div class="label">Memuat data...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <script>
+        /* ======= DOM ======= */
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const hamburgerArea = document.getElementById('hamburgerArea');
+    const userList = document.getElementById('userList');
+    const errorMsg = document.getElementById('errorMsg');
+    const qInput = document.getElementById('q');
+    const newUsername = document.getElementById('newUsername');
+    const newPassword = document.getElementById('newPassword');
+    const newRole = document.getElementById('newRole');
+    const btnAddUser = document.getElementById('btnAddUser');
+    const btnLogout = document.getElementById('btnLogout');
+
+    let lastUsers = [];
+
+    /* ======= SIDEBAR TOGGLE (robust) ======= */
+    function openSidebar() {
+      sidebar.classList.add('active');
+      sidebar.setAttribute('aria-hidden', 'false');
+      sidebarOverlay.classList.add('active');
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('active');
+      sidebar.setAttribute('aria-hidden', 'true');
+      sidebarOverlay.classList.remove('active');
+    }
+    function toggleSidebar() {
+      if (sidebar.classList.contains('active')) closeSidebar();
+      else openSidebar();
+    }
+
+    hamburgerArea.addEventListener('click', (e) => {
+      toggleSidebar();
+    });
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    /* ======= helper ======= */
+    function sanitizeWalletInput(raw) {
+      const s = (raw === undefined || raw === null) ? '' : raw.toString();
+      const digits = s.replace(/[^\d]/g, '');
+      return digits === '' ? '0' : digits;
+    }
+    function escapeHtml(text) {
+      return (text || '').toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* ======= ensure admin ======= */
+    async function ensureAdmin() {
+      try {
+        const r = await fetch('/api/me', { credentials: 'same-origin' });
+        if (!r.ok) {
+          window.location.href = '/login?needLogin=1';
+          return;
+        }
+        const me = await r.json();
+        if (!me || me.role !== 'admin') {
+          window.location.href = '/login?needLogin=1';
+          return;
+        }
+        // ok -> load users
+        fetchUsers();
+      } catch (err) {
+        console.error('error /api/me', err);
+        window.location.href = '/login?needLogin=1';
+      }
+    }
+
+    /* ======= FETCH & RENDER (server endpoints: admin-api) ======= */
+    async function fetchUsers() {
+      errorMsg.style.display = 'none';
+      try {
+        const res = await fetch('/admin-api/users', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        const data = await res.json();
+        lastUsers = Array.isArray(data) ? data : (data.users || []);
+        lastUsers = lastUsers.map(u => ({ ...u, wallet: sanitizeWalletInput(u.wallet || '0') }));
+        renderUserList(lastUsers);
+      } catch (err) {
+        errorMsg.textContent = 'Error: ' + (err.message || err);
+        errorMsg.style.display = 'block';
+        renderUserList([]);
+      }
+    }
+
+    function renderUserList(users) {
+      if (!Array.isArray(users) || users.length === 0) {
+        userList.innerHTML = '<div class="user-card empty"><div class="label">Tidak ada pengguna</div></div>';
+        return;
+      }
+      const html = users.map(u => {
+        const idEsc = escapeHtml(u.id || '');
+        const usernameEsc = escapeHtml(u.username || '');
+        const passwordEsc = escapeHtml(u.password || '');
+        const roleEsc = escapeHtml(u.role || '');
+        const walletEsc = escapeHtml(sanitizeWalletInput(u.wallet || '0'));
+        return `
+          <div class="user-card" data-id="${idEsc}">
+            <div class="user-field">
+              <label>Username</label>
+              <div class="username-text">${usernameEsc || '-'}</div>
+            </div>
+
+            <div class="user-field">
+              <label>Password</label>
+              <input type="password" class="value-input pwd-input" value="${passwordEsc}" />
+              <button class="btn-small btn-update" data-id="${idEsc}" data-field="password">Ganti</button>
+            </div>
+
+            <div class="user-field">
+              <label>Role</label>
+              <input type="text" class="value-input role-input" value="${roleEsc}" />
+              <button class="btn-small btn-update" data-id="${idEsc}" data-field="role">Ganti</button>
+            </div>
+
+            <div class="user-field">
+              <label>Saldo</label>
+              <input type="text" inputmode="numeric" class="value-input wallet-input" value="${walletEsc}" />
+              <button class="btn-small btn-update" data-id="${idEsc}" data-field="wallet">Ganti</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      userList.innerHTML = html;
+    }
+
+    /* ======= UPDATE USER (delegated) ======= */
+    userList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-update');
+      if (!btn) return;
+      const userId = btn.dataset.id;
+      const field = btn.dataset.field;
+      if (!userId || !field) return;
+      updateUser(userId, field);
+    });
+
+    async function updateUser(userId, field) {
+      let card = document.querySelector(`.user-card[data-id="${userId.replace(/"/g, '\\"')}"]`);
+      if (!card) {
+        card = Array.from(document.querySelectorAll('.user-card')).find(c => c.getAttribute('data-id') === userId);
+      }
+      if (!card) return alert('User tidak ditemukan');
+
+      let value;
+      if (field === 'password') value = card.querySelector('.pwd-input').value;
+      else if (field === 'role') value = card.querySelector('.role-input').value;
+      else if (field === 'wallet') {
+        value = card.querySelector('.wallet-input').value;
+        value = sanitizeWalletInput(value);
+      }
+
+      if (!value?.toString().trim()) return alert('Nilai tidak boleh kosong!');
+
+      if (field === 'wallet' && !/^\d+$/.test(value)) {
+        return alert('Saldo harus angka tanpa simbol.');
+      }
+
+      try {
+        const res = await fetch('/admin-api/update-user', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: userId, field, value })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          alert('Berhasil diperbarui!');
+          fetchUsers();
+        } else {
+          alert('Gagal: ' + (j.error || 'server error'));
+        }
+      } catch (err) {
+        alert('Error: ' + (err.message || err));
+      }
+    }
+
+    /* ======= ADD USER ======= */
+    btnAddUser.addEventListener('click', async () => {
+      const u = newUsername.value.trim();
+      const p = newPassword.value;
+      const r = newRole.value;
+      if (!u || !p || !r) return alert('Isi semua kolom!');
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p, password2: p, role: r })
+        });
+        const j = await res.json();
+        if (j.ok) {
+          alert('User berhasil ditambahkan!');
+          newUsername.value = '';
+          newPassword.value = '';
+          newRole.value = '';
+          fetchUsers();
+        } else {
+          alert('Gagal: ' + (j.error || 'username sudah digunakan'));
+        }
+      } catch (e) {
+        alert('Error: ' + (e.message || e));
+      }
+    });
+
+    /* ======= SEARCH REAL-TIME ======= */
+    qInput.addEventListener('input', () => {
+      const q = qInput.value.trim().toLowerCase();
+      const filtered = q ? lastUsers.filter(u =>
+        (u.username || '').toLowerCase().includes(q) ||
+        (u.role || '').toLowerCase().includes(q) ||
+        (u.wallet || '').includes(q) ||
+        (u.id || '').toLowerCase().includes(q)
+      ) : lastUsers;
+      renderUserList(filtered);
+    });
+
+    /* ======= LOGOUT ======= */
+    btnLogout.addEventListener('click', async () => {
+      try {
+        const r = await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+        const j = await r.json().catch(()=>({}));
+        window.location.href = j.redirect || '/login';
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    });
+
+    /* ======= INITIALIZE ======= */
+    window.addEventListener('load', () => {
+      setTimeout(closeSidebar, 800);
+      ensureAndLoad();
+    });
+
+    async function ensureAndLoad() {
+      await ensureAdmin();
+    }
+
+    /* optional: keyboard shortcut untuk toggle (Alt+M) */
+    window.addEventListener('keydown', (e) => {
+      if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+    </script>
+</body>
+
+</html>

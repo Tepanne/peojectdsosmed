@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Order Nokos — RENZO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --primary: #935EB2;
+      --sidebar-bg: #7D54BB;
+      --white: #fff;
+      --muted: #7f8894;
+      --card-bg: #fff;
+      --purple-top: #7D54BB;
+      --purple-mid: #935EB2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      font-size: 14px; font-weight: 600;
+      background: var(--bg); color: var(--primary);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding-top: 16px; padding-bottom: 20px; overflow-x: hidden;
+    }
+
+    /* Top Header (dikutip dan disesuaikan dari OTP Nokos) */
+    .top-header {
+      width: 100%; max-width: 1000px;
+      height:50px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px; margin-bottom: 16px;
+      position: sticky; top: 0; background: var(--bg); z-index: 1080;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .top-left {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--primary); font-weight: 600; font-size: 25px; cursor: pointer;
+    }
+    .top-right { display: flex; align-items: center; gap: 12px; position: relative; }
+
+    .user-icon-wrapper {
+      width: 36px; height: 36px; background: var(--primary); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: white;
+      cursor: pointer;
+    }
+    .btn {
+      background: var(--primary); color: var(--white); border: none;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600;
+    }
+
+    /* Sidebar (dikutip dan disesuaikan from Panduan) */
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 300px; height: 100vh;
+      background: var(--sidebar-bg); z-index: 1100;
+      transition: transform .32s cubic-bezier(.2,.9,.2,1);
+      padding: 20px 16px; box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+      overflow-y: auto; display: flex; flex-direction: column; gap: 1px;
+      transform: translateX(-100%);
+      will-change: transform;
+    }
+    .sidebar.active { transform: translateX(0); }
+    /* new: brand image like Panduan */
+    .sidebar-brand { width:100%; margin:0 0 12px 0; text-align:center; display:block; position:relative; overflow:visible; pointer-events:none; padding-left:4px; }
+    .sidebar-brand img{
+      width: calc(100% - 24px); max-width: none; height:auto; display:block; margin:-8px auto 12px; padding:0; border-radius:6px; box-shadow:none;
+      -webkit-user-drag:none; image-rendering:-webkit-optimize-contrast; position:relative; left:0; transform:none; z-index:1150; pointer-events:auto;
+      object-fit:contain; max-height:80px; cursor:pointer; outline:none;
+    }
+    .sidebar-brand img:focus{ box-shadow:0 0 0 4px rgba(147,94,178,0.16); border-radius:6px; }
+
+    .sidebar-section-title {
+      color: white; font-size: 14px; font-weight: 600; margin: 20px 0 8px 0;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .sidebar-menu-item {
+      color: white; text-decoration: none; padding: 10px 16px; border-radius: 8px;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 4px; font-size: 13px; font-weight: 500;
+      transition: background .18s, transform .12s;
+      padding-left: 40px; position: relative; min-height: 36px;
+    }
+    .sidebar-menu-item:hover:not(.static) {
+      background: rgba(255,255,255,0.08);
+      transform: translateX(4px);
+    }
+    .sidebar-menu-item.static {
+      cursor: default;
+      opacity: 0.95;
+    }
+    .sidebar-menu-item.active {
+      background: rgba(255,255,255,0.12);
+      position: relative;
+    }
+    .sidebar-menu-item.active::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+      background: white; opacity: 0.8; border-top-right-radius: 4px; border-bottom-right-radius: 4px;
+    }
+
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1090; display: none; opacity: 0.5; transition: opacity .2s; }
+    .sidebar-overlay.active { display: block; }
+
+    ._drag_close_handle { position: absolute; right: 0; top: 0; width: 28px; height: 100%; cursor: ew-resize; z-index: 1115; background: transparent; touch-action: none; }
+
+    /* Dashboard Content */
+    .dashboard-title { font-size: 22px; font-weight: 700; color: var(--primary); width: 100%; max-width: 1000px; padding: 0 16px; margin-bottom: 16px; }
+    .container { display:flex; flex-direction:column; align-items:center; width:100%; max-width:1000px; gap:16px; padding:0 16px; }
+
+    .nokos-card {
+      width: 100%; max-width: 720px;
+      background: var(--card-bg); border-radius: 12px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .nokos-header { font-size:20px; font-weight:700; color:var(--primary); margin-bottom:12px; text-align:center; }
+
+    .alert-box {
+      background: #ffefef; border: 1px solid #ffd6d6; padding:12px; border-radius:8px;
+      color:#b71c1c; font-size:13px; margin-bottom:12px;
+    }
+
+    .service-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+    .service-item {
+      background:#f9f9fb; border:1px solid #e6e6ee; padding:12px; border-radius:10px; display:flex;
+      flex-direction:column; gap:10px; justify-content:space-between;
+    }
+    .service-meta { display:flex; gap:10px; align-items:center; }
+    .service-thumb { width:56px; height:56px; border-radius:10px; overflow:hidden; flex-shrink:0; background:#fff; display:flex; align-items:center; justify-content:center; border:1px solid #eee; }
+    .service-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .service-name { font-weight:700; color:var(--primary); font-size:14px; }
+    .service-country { color:#666; font-size:13px; }
+    .service-price { font-weight:800; padding:6px 10px; border-radius:8px; background:#efe1fb; color:var(--primary); display:inline-block; }
+
+    .order-row { display:flex; gap:8px; align-items:center; justify-content:flex-end; }
+
+    /* profile dropdown (dikutip dari OTP Nokos) */
+    .profile-dropdown {
+      position: absolute; right: 0; top: 56px; width:320px;
+      background: var(--card-bg); border-radius:12px; box-shadow:0 14px 30px rgba(16,24,40,0.12);
+      padding:12px; display:none; z-index:2000;
+    }
+    .profile-dropdown.active { display:block; }
+    .profile-head { padding:8px 12px; border-radius:8px; background:transparent; display:flex; flex-direction:column; gap:6px; }
+    .profile-name { font-weight:700; color:#222; }
+    .profile-email { font-size:13px; color:var(--muted); opacity:0.95; }
+    .divider { height:1px; background:#f0f0f3; margin:8px 0; border-radius:2px; }
+    .saldo-row { display:flex; align-items:center; gap:10px; padding:8px 12px; }
+    .saldo-label { font-size:14px; color:var(--muted); }
+    .saldo-value { font-weight:700; color:#111; }
+    .dropdown-link { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#333; text-decoration:none; font-weight:600; }
+    .dropdown-link:hover { background: rgba(147,94,178,0.06); }
+    .dropdown-logout { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; color:#d04545; cursor: pointer; font-weight:700; }
+    .dropdown-logout:hover { background: rgba(208,77,77,0.06); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.42); display: none; align-items: center; justify-content: center; z-index:3000; }
+    .modal-overlay.active { display:flex; }
+    .modal {
+      width: 92%; max-width: 420px; background: white; border-radius: 12px; padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: left;
+    }
+    .modal h3 { margin-bottom:8px; font-size:18px; color:var(--primary); }
+    .modal p { margin-bottom:18px; color:#555; font-size:14px; }
+    .modal .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+    .modal .btn-cancel { background: #f0f0f3; color: #333; border: none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .modal .btn-confirm { background: var(--primary); color: white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700; }
+
+    ._drag_close_handle { position: absolute; right: 0; top: 0; width: 28px; height: 100%; cursor: ew-resize; z-index: 1115; background: transparent; touch-action: none; }
+
+    /* small loading tweak */
+    .loading-card {
+      grid-column: 1 / -1;
+      padding: 18px;
+      background: linear-gradient(90deg, rgba(249,249,251,1), rgba(245,245,251,1));
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .spinner {
+      width:18px;height:18px;border-radius:50%;border:3px solid rgba(0,0,0,0.08);border-top-color:var(--primary);animation:spin .9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- NOTIFICATION & ORDER MODALS (moved from JS) --- */
+    /* order notification (small toast style) */
+    #_nokos_order_notify {
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 120000;
+      min-width: 220px;
+      max-width: 360px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      font-weight: 700;
+      display: none;
+      white-space: normal;
+      line-height: 1.3;
+      font-size: 13px;
+      background: var(--card-bg);
+      color: #333;
+      border: 1px solid #eee;
+    }
+
+    /* loading modal */
+    #_nokos_order_modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 200000;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #_nokos_order_modal.active { display: flex; pointer-events: auto; }
+    #_nokos_order_modal ._nokos_modal_overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.36); backdrop-filter: blur(2px);
+    }
+    #_nokos_order_modal ._nokos_modal_box {
+      position: relative; z-index: 200001; min-width: 280px; max-width: 420px; padding: 18px 18px; border-radius: 12px;
+      background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,0.18); display:flex; gap:12px; align-items:center;
+    }
+    #_nokos_order_modal ._nokos_modal_text { font-weight:700; font-size:14px; color:#111; }
+
+    /* Add missing keyframes for nokos-spin (fix spinner not rotating) */
+    @keyframes nokos-spin { to { transform: rotate(360deg); } }
+
+    /* result modal */
+    #_nokos_order_result_modal {
+      position: fixed; inset: 0; display: none; z-index: 210000; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+    }
+    #_nokos_order_result_modal.active { display:flex; }
+    #_nokos_order_result_modal ._nokos_result_overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.36); }
+    #_nokos_order_result_modal ._nokos_result_box {
+      position: relative; z-index: 210001; width: 100%; max-width: 720px; min-height: 160px; border-radius: 16px;
+      background: #fff; box-shadow: 0 12px 36px rgba(0,0,0,0.22); padding: 30px 36px; display:flex; flex-direction:column; align-items:center; gap:18px; box-sizing: border-box; text-align:center;
+      animation: nokos-pop .28s ease;
+    }
+    #_nokos_order_result_modal ._nokos_result_icon { width:110px; height:110px; border-radius:999px; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    #_nokos_order_result_modal ._nokos_result_title { font-weight:800; font-size:20px; line-height:1.2; color:#222; text-shadow: 0 6px 14px rgba(0,0,0,0.12); }
+    #_nokos_order_result_modal ._nokos_result_sub { font-weight:600; font-size:14px; color:#444; text-shadow: 0 3px 8px rgba(0,0,0,0.08); max-width:620px; }
+    #_nokos_order_result_modal ._nokos_result_actions { display:flex; gap:10px; margin-top:4px; flex-wrap:wrap; justify-content:center; }
+
+    @keyframes nokos-pop { 0% { transform: scale(.94); opacity: 0 } 60% { transform: scale(1.02); opacity: 1 } 100%{ transform: scale(1); } }
+
+    /* responsive */
+    @media (max-width: 640px) {
+      .nokos-card { padding:12px; }
+      .service-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+      #_nokos_order_result_modal ._nokos_result_box { padding: 18px; }
+      #_nokos_order_modal ._nokos_modal_box { padding: 14px; min-width: 240px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SIDEBAR (updated: image brand + same menu) -->
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <!-- replaced static .sidebar-logo with .sidebar-brand img -->
+    <div class="sidebar-brand" role="banner">
+      <img id="sidebarLogoImg" alt="Logo RENZO" src="" />
+    </div>
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:apps" style="font-size:16px; color:white;"></span>
+      LAYANAN
+    </div>
+
+    <div class="sidebar-section-title" style="pointer-events: none; background: transparent; cursor: default;">
+      <span class="iconify" data-icon="mdi:rocket" style="font-size:16px; color:white;"></span>
+      Suntik Sosmed
+    </div>
+
+    <a href="/order-suntik-sosmed" class="sidebar-menu-item">Order Suntik Sosmed</a>
+    <a href="/riwayat-suntik-sosmed" class="sidebar-menu-item">Riwayat Suntik Sosmed</a>
+    <a href="/panduan-suntik-sosmed" class="sidebar-menu-item">Panduan Suntik Sosmed</a>
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:phone" style="font-size:16px; color:white;"></span>
+      NOKOS
+    </div>
+    <a href="/order-nokos" class="sidebar-menu-item active">Order Nokos</a>
+    <a href="/otp-nokos" class="sidebar-menu-item">Otp Nokos</a>
+    <a href="/riwayat-nokos" class="sidebar-menu-item">Riwayat Nokos</a>
+    <a href="/panduan-nokos" class="sidebar-menu-item">Panduan Nokos</a>
+
+    <div class="sidebar-section-title">
+      <span class="iconify" data-icon="mdi:wallet" style="font-size:16px; color:white;"></span>
+      SALDO & TRANSAKSI
+    </div>
+    <a href="/deposit" class="sidebar-menu-item">DEPOSIT</a>
+    <a href="/riwayat-deposit" class="sidebar-menu-item">RIWAYAT DEPOSIT</a>
+
+    <div class="_drag_close_handle" aria-hidden="true"></div>
+  </div>
+
+  <!-- Sidebar overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <!-- TOP HEADER (sama seperti OTP Nokos) -->
+  <div class="top-header">
+    <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:30px; cursor:pointer;"></span>
+      <span>Menu</span>
+    </div>
+    <div class="top-right">
+      <div id="profileBtn" class="user-icon-wrapper" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Akun saya">
+        <span class="iconify" data-icon="mdi:account" style="font-size:20px; color:white;"></span>
+      </div>
+
+      <div id="profileDropdown" class="profile-dropdown" role="menu" aria-hidden="true">
+        <div class="profile-head">
+          <div class="profile-name" id="ddName">-</div>
+          <div class="profile-email" id="ddEmail">-</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="saldo-row" aria-hidden="false">
+          <div class="saldo-label">Sisa Saldo :</div>
+          <div class="saldo-value" id="ddSaldo">Rp 0</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <a class="dropdown-link" href="/pengaturan-akun" id="ddSettings">
+          <span class="iconify" data-icon="mdi:cog-outline" style="font-size:18px;color:#666"></span>
+          <span>Pengaturan Akun</span>
+        </a>
+
+        <div style="height:6px"></div>
+
+        <div class="dropdown-logout" id="ddLogout" role="menuitem">
+          <span class="iconify" data-icon="mdi:exit-to-app" style="font-size:18px;color:#d04545"></span>
+          <span>Keluar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h1 class="dashboard-title">ORDER NOKOS</h1>
+
+  <div class="container">
+    <div class="nokos-card" role="main" aria-labelledby="orderHeading">
+      <div id="orderHeading" class="nokos-header">Pilih Layanan Nokos</div>
+
+      <div class="alert-box">
+        Harga dapat berubah setiap saat — pastikan cek sebelum melakukan order. Jika stok habis, tunggu restock atau coba layanan lain.
+      </div>
+
+      <div class="service-grid" id="serviceGrid" aria-live="polite">
+        <!-- service items akan dirender di JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Modal (sama persis dengan OTP Nokos) -->
+  <div id="logoutModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDesc">
+      <h3 id="logoutTitle">Konfirmasi Logout</h3>
+      <p id="logoutDesc">Apakah Anda yakin ingin keluar dari akun?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">Batal</button>
+        <button class="btn-confirm" id="modalConfirm">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Country Modal -->
+  <div id="countryModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="countryModalTitle">Service — Pilih Negara</h3>
+      <div id="countryList" style="margin-top:12px; max-height:52vh; overflow:auto; padding-right:6px;">
+        <!-- Baris country akan diinject oleh JS -->
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-cancel" onclick="closeCountryModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success / Error Result Modal (moved to HTML) -->
+  <div id="_nokos_order_result_modal" class="" aria-hidden="true">
+    <div class="_nokos_result_overlay"></div>
+    <div class="_nokos_result_box" role="dialog" aria-modal="true" aria-labelledby="_nokos_result_title">
+      <div class="_nokos_result_icon" id="_nokos_result_icon" aria-hidden="true"></div>
+      <div class="_nokos_result_title" id="_nokos_result_title">-</div>
+      <div class="_nokos_result_sub" id="_nokos_result_sub">-</div>
+      <div class="_nokos_result_actions" id="_nokos_result_actions"></div>
+    </div>
+  </div>
+
+  <!-- Loading Modal (moved to HTML) -->
+  <div id="_nokos_order_modal" aria-hidden="true">
+    <div class="_nokos_modal_overlay"></div>
+    <div class="_nokos_modal_box">
+      <div style="display:flex;align-items:center;justify-content:center;width:44px;height:44px">
+        <div class="_nokos_spinner" style="width:28px;height:28px;border-radius:50%;border:4px solid rgba(0,0,0,0.08);border-top-color:var(--primary);animation:nokos-spin 1s linear infinite"></div>
+      </div>
+      <div class="_nokos_modal_text">Memproses pesanan...</div>
+    </div>
+  </div>
+
+  <!-- Order notification (toast) -->
+  <div id="_nokos_order_notify" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- load external script(s) -->
+  <script src="/protected-assets/order-nokos.js" defer></script>
+  <script src="/protected-assets/order-nokos-module.js" defer></script>
+
+  <script>
+    // ---------------------
+    // Sidebar & topbar behavior (dikutip dari OTP Nokos)
+    // ---------------------
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const hamburgerArea = document.getElementById('hamburgerArea');
+
+    function openSidebar() {
+        sidebar.classList.add('active');
+        sidebar.setAttribute('aria-hidden', 'false');
+        sidebarOverlay.classList.add('active');
+    }
+    function closeSidebar() {
+        sidebar.classList.remove('active');
+        sidebar.setAttribute('aria-hidden', 'true');
+        sidebarOverlay.classList.remove('active');
+    }
+    function toggleSidebar() {
+        sidebar.classList.contains('active') ? closeSidebar() : openSidebar();
+    }
+    hamburgerArea.addEventListener('click', toggleSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    window.addEventListener('keydown', (e) => {
+        if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+            e.preventDefault();
+            toggleSidebar();
+        }
+    });
+
+    // profile dropdown behavior (dikutip dari OTP Nokos)
+    const profileBtn = document.getElementById('profileBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const ddName = document.getElementById('ddName');
+    const ddEmail = document.getElementById('ddEmail');
+    const ddSaldo = document.getElementById('ddSaldo');
+    const ddLogout = document.getElementById('ddLogout');
+
+    function showProfileDropdown() {
+        profileDropdown.classList.add('active');
+        profileDropdown.setAttribute('aria-hidden','false');
+        profileBtn.setAttribute('aria-expanded','true');
+    }
+    function hideProfileDropdown() {
+        profileDropdown.classList.remove('active');
+        profileDropdown.setAttribute('aria-hidden','true');
+        profileBtn.setAttribute('aria-expanded','false');
+    }
+    function toggleProfileDropdown(){ if (profileDropdown.classList.contains('active')) hideProfileDropdown(); else showProfileDropdown(); }
+
+    profileBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleProfileDropdown(); });
+    document.addEventListener('click', (e)=>{ if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) hideProfileDropdown(); });
+    document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') hideProfileDropdown(); });
+
+    // logout modal behavior (sama seperti OTP Nokos)
+    const logoutModalOverlay = document.getElementById('logoutModalOverlay');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalConfirm = document.getElementById('modalConfirm');
+
+    function openLogoutModal() {
+      logoutModalOverlay.classList.add('active');
+      logoutModalOverlay.setAttribute('aria-hidden','false');
+    }
+    function closeLogoutModal() {
+      logoutModalOverlay.classList.remove('active');
+      logoutModalOverlay.setAttribute('aria-hidden','true');
+    }
+    modalCancel.addEventListener('click', (e)=>{ e.preventDefault(); closeLogoutModal(); });
+
+    // attach logout triggers
+    ddLogout && ddLogout.addEventListener('click', (e) => {
+      e.preventDefault();
+      openLogoutModal();
+    });
+
+    modalConfirm.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        await fetch('/logout', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }});
+      } catch (err) {
+        // ignore
+      }
+      // redirect after logout
+      window.location.href = '/login';
+    });
+
+    // ---------------------
+    // Auth check: wajib terautentikasi untuk akses halaman ini
+    // Jika tidak terautentikasi -> redirect ke /login?needLogin=1
+    // Jika terautentikasi (role apapun) -> tampilkan halaman
+    // ---------------------
+    async function mustBeAuthenticated() {
+        try {
+            const r = await fetch('/api/me', { credentials: 'same-origin' });
+            if (!r.ok) {
+                // not authenticated
+                window.location.href = '/login?needLogin=1';
+                return null;
+            }
+            const me = await r.json().catch(()=>null);
+            if (!me) { window.location.href = '/login?needLogin=1'; return null; }
+
+            // populate profile UI
+            ddName.textContent = me.username || '-';
+            ddEmail.textContent = me.email || (me.username || '-');
+            let w = String(me.wallet || '0').replace(/[^\d\-]/g,'') || '0';
+            ddSaldo.textContent = 'Rp ' + (Number(w) || 0).toLocaleString('id-ID');
+
+            return me;
+        } catch (err) {
+            console.error('auth check failed', err);
+            window.location.href = '/login?needLogin=1';
+            return null;
+        }
+    }
+
+    // ---------------------
+    // Initialize: check auth then load list
+    // ---------------------
+    window.addEventListener('load', async ()=> {
+        // small UX: close sidebar on load
+        setTimeout(()=>{ closeSidebar(); hideProfileDropdown(); }, 250);
+        const me = await mustBeAuthenticated();
+        if (!me) return; // redirected by mustBeAuthenticated if needed
+
+        // Existing behavior from order-nokos JS should run (external scripts)
+        // No changes here: leave service rendering and order behavior to /protected-assets/order-nokos.js
+    });
+  </script>
+
+  <!-- Additional: logo injection + drag-to-close logic (only sidebar-related additions) -->
+  <script>
+    (function(){
+      // logo urls (you can replace with your preferred URLs)
+      const LOGO_URLS = [
+        'https://image2url.com/r2/bucket2/images/1766722067452-9f81f3ed-c474-41f7-ac80-2f77457b4c44.png'
+      ];
+
+      const sidebarLogoImg = document.getElementById('sidebarLogoImg');
+      if (sidebarLogoImg) {
+        const tryUrl = (Array.isArray(LOGO_URLS) && LOGO_URLS.length) ? LOGO_URLS[0] : '';
+        if (!tryUrl) {
+          sidebarLogoImg.style.display = 'none';
+        } else {
+          sidebarLogoImg.src = tryUrl;
+          sidebarLogoImg.alt = 'Logo RENZO';
+          sidebarLogoImg.addEventListener('error', () => { sidebarLogoImg.style.display = 'none'; });
+          sidebarLogoImg.addEventListener('load', () => { sidebarLogoImg.style.display = 'block'; });
+          // accessibility: act like button
+          sidebarLogoImg.setAttribute('role','button');
+          sidebarLogoImg.setAttribute('tabindex','0');
+          sidebarLogoImg.setAttribute('aria-label','Beranda');
+          // click behavior: close sidebar then go home
+          sidebarLogoImg.addEventListener('click', function(e){
+            e.preventDefault();
+            try { closeSidebar(); } catch(e){}
+            window.location.href = '/user';
+          });
+          sidebarLogoImg.addEventListener('keydown', function(e){
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              try { closeSidebar(); } catch(e){}
+              window.location.href = '/user';
+            }
+          });
+        }
+      }
+
+      // Drag-to-close (pointer + touch) using the existing sidebar element
+      const sidebarEl = document.getElementById('sidebar');
+      const overlayEl = document.getElementById('sidebarOverlay');
+      const handle = document.querySelector('._drag_close_handle') || sidebarEl;
+      if (!sidebarEl) return;
+
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+      let sidebarWidth = sidebarEl.getBoundingClientRect().width || 300;
+      let pointerId = null;
+
+      function onPointerDown(e){
+        if (!sidebarEl.classList.contains('active')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        try { e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId); } catch(err){}
+        isDragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        currentX = startX;
+        sidebarWidth = sidebarEl.getBoundingClientRect().width || sidebarWidth;
+        sidebarEl.style.transition = 'none';
+        if (overlayEl) overlayEl.style.transition = 'none';
+      }
+      function onPointerMove(e){
+        if (!isDragging || e.pointerId !== pointerId) return;
+        currentX = e.clientX;
+        let delta = currentX - startX;
+        if (delta > 0) delta = 0;
+        const translateX = Math.max(delta, -sidebarWidth);
+        sidebarEl.style.transform = `translateX(${translateX}px)`;
+        if (overlayEl) {
+          const prog = 1 - Math.abs(translateX) / sidebarWidth;
+          overlayEl.style.opacity = String(0.5 * prog);
+        }
+      }
+      function onPointerUp(e){
+        if (!isDragging || e.pointerId !== pointerId) return;
+        isDragging = false;
+        try { e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch(err){}
+        const delta = currentX - startX;
+        const absDelta = Math.abs(delta);
+        const threshold = Math.min(sidebarWidth * 0.32, 220);
+        sidebarEl.style.transition = '';
+        if (overlayEl) overlayEl.style.transition = '';
+        if (absDelta > threshold) {
+          sidebarEl.style.transform = `translateX(-100%)`;
+          if (overlayEl) overlayEl.style.opacity = '0';
+          setTimeout(()=> {
+            try { closeSidebar(); } catch(e){}
+          }, 240);
+        } else {
+          sidebarEl.style.transform = '';
+          if (overlayEl) overlayEl.style.opacity = '';
+        }
+      }
+
+      handle && handle.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+
+      // Touch fallback
+      let touchActive = false;
+      let touchStartX = 0;
+      let touchCurrentX = 0;
+      function touchStartHandler(ev){
+        if (!sidebarEl.classList.contains('active')) return;
+        touchActive = true;
+        touchStartX = ev.touches[0].clientX;
+        touchCurrentX = touchStartX;
+        sidebarWidth = sidebarEl.getBoundingClientRect().width || sidebarWidth;
+        sidebarEl.style.transition = 'none';
+        if (overlayEl) overlayEl.style.transition = 'none';
+      }
+      function touchMoveHandler(ev){
+        if (!touchActive) return;
+        touchCurrentX = ev.touches[0].clientX;
+        let delta = touchCurrentX - touchStartX;
+        if (delta > 0) delta = 0;
+        const translateX = Math.max(delta, -sidebarWidth);
+        sidebarEl.style.transform = `translateX(${translateX}px)`;
+        if (overlayEl) {
+          const prog = 1 - Math.abs(translateX) / sidebarWidth;
+          overlayEl.style.opacity = String(0.5 * prog);
+        }
+      }
+      function touchEndHandler(ev){
+        if (!touchActive) return;
+        touchActive = false;
+        const delta = touchCurrentX - touchStartX;
+        const absDelta = Math.abs(delta);
+        const threshold = Math.min(sidebarWidth * 0.32, 220);
+        sidebarEl.style.transition = '';
+        if (overlayEl) overlayEl.style.transition = '';
+        if (absDelta > threshold) {
+          sidebarEl.style.transform = `translateX(-100%)`;
+          if (overlayEl) overlayEl.style.opacity = '';
+          setTimeout(()=> { try { closeSidebar(); } catch(e){} }, 240);
+        } else {
+          sidebarEl.style.transform = '';
+          if (overlayEl) overlayEl.style.opacity = '';
+        }
+      }
+
+      sidebarEl.addEventListener('touchstart', touchStartHandler, {passive:true});
+      window.addEventListener('touchmove', touchMoveHandler, {passive:true});
+      window.addEventListener('touchend', touchEndHandler);
+
+    })();
+  </script>
+</body>
+</html>

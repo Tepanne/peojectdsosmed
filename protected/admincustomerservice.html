@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard Admin — Customer Service</title>
+
+<!-- Iconify single include (dipakai oleh beberapa ikon) -->
+<script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+<style>
+  /* ===== Theme adapted from Support Chat — RENZO ===== */
+  :root {
+    --bg: #f5f7fa;
+    --primary: #935EB2; /* user bubble */
+    --admin: #5E3B72;   /* admin bubble */
+    --sidebar-bg: #7D54BB;
+    --white: #fff;
+    --muted: #7f8894;
+    --card-bg: #fff;
+    --purple-top: #7D54BB;
+    --purple-mid: #935EB2;
+    --page-bg: #f4f5f8;
+    --text-dark: #111;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, Inter, Roboto, Arial, sans-serif;
+    font-size:14px; font-weight:600;
+    background: var(--bg); color: var(--text-dark);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding-top:16px; padding-bottom:20px; -webkit-font-smoothing:antialiased;
+  }
+
+  /* Top Header (like RENZO) */
+  .top-header {
+    width:100%; max-width:1000px; height:56px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px; margin-bottom:12px; position:sticky; top:0; background:var(--bg); z-index:1080;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .top-left { display:flex; align-items:center; gap:8px; color:var(--purple-mid); font-weight:700; font-size:18px; cursor:pointer; }
+  .top-right { display:flex; align-items:center; gap:12px; position:relative; }
+  .user-icon-wrapper { width:36px; height:36px; background:var(--purple-mid); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; cursor:pointer; font-weight:700; }
+
+  /* App container */
+  .app {
+    width:100%; max-width:1000px; padding:0 16px; display:flex; flex-direction:column; gap:12px; align-items:center;
+  }
+
+  .page-title { font-size:26px; font-weight:700; color:var(--purple-mid); width:100%; text-align:center; margin-bottom:6px; }
+  .subtitle { color:var(--purple-mid); text-align:center; font-size:16px; font-weight:700; margin-bottom:6px; }
+
+  /* main chat wrap */
+  .chat-wrap {
+    width:100%; max-width:720px;
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    border: 2px solid rgba(147,94,178,0.06);
+    display:flex; flex-direction:column; gap:12px;
+  }
+
+  .actions { display:flex; gap:8px; justify-content:center; }
+  .btn {
+    background: linear-gradient(180deg,var(--purple-mid),var(--purple-top));
+    border:none; color:var(--white); padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700;
+  }
+  .btn.ghost { background:transparent; color:var(--purple-mid); border:1px solid rgba(147,94,178,0.12); }
+
+  .meta { font-size:13px; color:var(--muted); text-align:center; }
+
+  /* chat list items (cards) */
+  .chat-list { display:flex; flex-direction:column; gap:10px; }
+  .chat-item {
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--card-bg); border-radius:12px; padding:12px; cursor:pointer;
+    border:1px solid rgba(147,94,178,0.04); box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  }
+  .chat-item .left { display:flex; gap:12px; align-items:flex-start; }
+  .avatar {
+    width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(180deg,var(--purple-mid),var(--purple-top)); color:#fff; font-weight:700;
+  }
+  .meta-col { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .meta-col .name { font-weight:700; color:var(--purple-mid); font-size:15px; }
+  .meta-col .preview { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:460px; }
+
+  .right-col { text-align:right; min-width:72px; }
+  .right-col .time { font-size:12px; color:var(--muted); margin-bottom:6px; }
+
+  /* modal (chat panel) - styled like support chat window */
+  .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:3000; }
+  .modal.active { display:flex; }
+  .chat-panel {
+    width:100%; max-width:720px; height:82vh; max-height:82vh;
+    background: linear-gradient(180deg, rgba(149,93,178,0.03), rgba(149,93,178,0.01));
+    border-radius: 10px; padding: 12px; box-shadow: 0 20px 40px rgba(16,24,40,0.12);
+    display:flex; flex-direction:column; gap:12px;
+  }
+
+  .chat-header {
+    display:flex; align-items:center; gap:12px; padding:8px 6px;
+  }
+  .chat-header .title { font-weight:800; color:var(--purple-mid); font-size:18px; }
+  .chat-header .sub { color:var(--muted); font-size:13px; }
+
+  .chat-window {
+    background: transparent;
+    padding:12px; border-radius:8px;
+    flex:1; overflow:auto; -webkit-overflow-scrolling:touch;
+  }
+
+  .message-row { display:flex; gap:10px; align-items:flex-end; margin: 10px 0; }
+  .message-row.admin { justify-content:flex-start; }
+  .message-row.user  { justify-content:flex-end; }
+
+  .avatar-small { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--purple-mid); background: transparent; flex-shrink:0; }
+
+  .msg-bubble {
+    max-width:72%; padding:12px 14px; border-radius:14px; color:white; font-weight:600; line-height:1.35; position:relative; word-break:break-word; box-shadow:0 6px 18px rgba(0,0,0,0.06);
+  }
+  .message-row.user .msg-bubble { background: var(--primary); border-bottom-right-radius:8px; border-bottom-left-radius:14px; color:white; }
+  .message-row.admin .msg-bubble { background: var(--admin); border-bottom-left-radius:8px; border-bottom-right-radius:14px; color:white; }
+
+  .msg-bubble .ts { display:block; font-size:11px; opacity:0.85; font-weight:500; margin-top:8px; text-align:right; color: rgba(255,255,255,0.9); }
+
+  .chat-input-wrap { display:flex; flex-direction:column; gap:10px; padding-top:6px; }
+  .chat-textarea {
+    width:100%; min-height:88px; max-height:160px; border-radius:8px; padding:12px; border:2px solid rgba(147,94,178,0.12); resize:vertical; font-weight:600; color:var(--purple-mid); background:#fff;
+  }
+  .chat-actions { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+
+  @media (max-width:720px) {
+    .chat-window { height:56vh; min-height:360px; }
+    .msg-bubble { max-width:86%; }
+    .chat-panel { padding:10px; }
+  }
+
+  @media (max-width:360px) {
+    .page-title { font-size:20px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Minimal sidebar & overlay present (logic expects these IDs) -->
+  <div id="sidebar" style="display:none"></div>
+  <div id="sidebarOverlay" style="display:none"></div>
+
+  <!-- Top header -->
+  <div class="top-header" role="banner">
+    <div class="top-left" id="hamburgerArea" role="button" tabindex="0" aria-pressed="false">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:28px; color:var(--purple-mid)"></span>
+      <span style="margin-left:6px">Menu</span>
+    </div>
+    <div class="top-right">
+      <div id="profileBtn" class="user-icon-wrapper" title="Admin">A</div>
+    </div>
+  </div>
+
+  <h1 class="page-title">Dashboard Admin</h1>
+  <div class="subtitle">Tiket Chat Admin</div>
+
+  <div class="app" id="app">
+    <div class="chat-wrap" role="main" aria-label="Support chat admin">
+      <div class="actions" style="margin-bottom:6px">
+        <button class="btn small" id="btnRefresh">Refresh</button>
+        <button class="btn ghost small" id="btnNew">Buat Percakapan</button>
+      </div>
+
+      <div class="meta" id="meta">Memuat percakapan...</div>
+
+      <div id="chatList" class="chat-list" aria-live="polite"></div>
+
+      <div style="height:12px"></div>
+    </div>
+  </div>
+
+  <!-- Modal chat panel (structure + IDs aligned to existing admin logic) -->
+  <div class="modal" id="modalRoot" aria-hidden="true">
+    <div class="chat-panel" id="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatPanelTitle" aria-hidden="true">
+      <div class="chat-header">
+        <div style="flex:1">
+          <div id="chatPanelTitle" class="title">Username</div>
+          <div id="chatUpdated" class="sub">—</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <!-- actions (admin-only container) -->
+          <div id="chatPanelAdminActions" style="display:flex;gap:8px;align-items:center">
+            <button class="btn ghost small" id="deleteChatBtn">Hapus</button>
+          </div>
+
+          <button class="btn ghost small" id="chatBackBtn">Tutup</button>
+        </div>
+      </div>
+
+      <div id="chatWindow" class="chat-window" aria-live="polite" aria-atomic="false">
+        <div class="empty-hint" id="emptyHint">Memuat percakapan...</div>
+      </div>
+
+      <div class="chat-input-wrap">
+        <textarea id="chatMessageInput" class="chat-textarea" placeholder="Tulis balasan..." aria-label="Tulis pesan"></textarea>
+        <div class="chat-actions">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="font-size:13px;color:var(--muted)">Anda mengirim sebagai admin</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button id="chatSendBtn" class="btn">KIRIM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+
+  // Note: This script is the original admin logic — IDs in DOM above match variables used below.
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const hamburgerArea = document.getElementById('hamburgerArea');
+
+  const chatListEl = document.getElementById('chatList');
+  const chatPanel = document.getElementById('chatPanel');
+  const chatWindow = document.getElementById('chatWindow');
+  const chatBackBtn = document.getElementById('chatBackBtn');
+  const chatPanelTitle = document.getElementById('chatPanelTitle');
+  const chatMessageInput = document.getElementById('chatMessageInput');
+  const chatSendBtn = document.getElementById('chatSendBtn');
+  const chatPanelAdminActions = document.getElementById('chatPanelAdminActions');
+  const deleteChatBtn = document.getElementById('deleteChatBtn');
+
+  // sidebar behavior (minimal; elements exist but hidden)
+  function openSidebar(){ if(sidebar) sidebar.classList.add('active'); if(sidebarOverlay) sidebarOverlay.classList.add('active'); }
+  function closeSidebar(){ if(sidebar) sidebar.classList.remove('active'); if(sidebarOverlay) sidebarOverlay.classList.remove('active'); }
+  function toggleSidebar(){ if (sidebar && sidebar.classList.contains('active')) closeSidebar(); else openSidebar(); }
+  hamburgerArea && hamburgerArea.addEventListener('click', toggleSidebar);
+  if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+  // helper escape and truncate
+  function escapeHtml(s){ if (s === null || typeof s === 'undefined') return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+  function truncate(s, n){ if (!s) return ''; return (String(s).length > n) ? String(s).slice(0,n-1) + '…' : String(s); }
+  function formatDateShort(ts){
+    if (!ts) return '';
+    try {
+      const d = new Date(String(ts).replace(' ','T'));
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleString('id-ID',{ day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+      }
+    } catch(e){}
+    return String(ts).slice(0,16);
+  }
+
+  // session info
+  window.__me = window.__me || null;
+  let isAdmin = false;
+  let sessionUsernameLocal = null;
+
+  // Polling control
+  let pollTimer = null;
+  let lastKnownTsForCurrentChat = null;
+
+  // load session info: /api/me
+  async function loadSessionInfo(){
+    try {
+      const r = await fetch('/api/me', { credentials:'same-origin', cache:'no-store' });
+      if (!r.ok) return;
+      const me = await r.json().catch(()=>null);
+      if (me) {
+        window.__me = me;
+        isAdmin = !!(me.isAdmin || me.admin || (me.roles && me.roles.includes && me.roles.includes('admin')));
+        sessionUsernameLocal = me && me.username ? String(me.username) : null;
+      }
+    } catch(e){
+      console.warn('gagal fetch /api/me', e);
+    }
+  }
+
+  // ------------------ Load chat list (admin-aware) ------------------
+  async function loadChatList(){
+    chatListEl.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Memuat daftar chat...</div>';
+    try {
+      let res;
+      if (isAdmin) {
+        res = await fetch('/api/support/admin/chats', { credentials:'same-origin', cache:'no-cache', headers:{ 'Accept':'application/json' }});
+        if (!res.ok) res = await fetch('/api/support/chats', { credentials:'same-origin', cache:'no-cache', headers:{ 'Accept':'application/json' }});
+      } else {
+        res = await fetch('/api/support/chats', { credentials:'same-origin', cache:'no-cache', headers:{ 'Accept':'application/json' }});
+      }
+
+      if (!res || !res.ok) {
+        chatListEl.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Gagal memuat daftar chat.</div>';
+        return;
+      }
+
+      const j = await res.json().catch(()=>null);
+      if (!j || !j.status || !Array.isArray(j.data) || j.data.length === 0) {
+        chatListEl.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Belum ada percakapan.</div>';
+        return;
+      }
+
+      // Normalize items
+      const items = j.data.map(it => {
+        const username = it.username || (it.file ? it.file.replace(/\.json$/i,'') : '');
+        let last_message = '';
+        let last_from = it.last_from || null;
+
+        if (typeof it.last_message === 'string' && it.last_message.trim() !== '') {
+          last_message = it.last_message;
+        } else {
+          if (Array.isArray(it.messages) && it.messages.length) {
+            const lm = it.messages[it.messages.length - 1];
+            if (lm) {
+              if (typeof lm === 'string') {
+                last_message = lm;
+              } else if (typeof lm === 'object') {
+                last_message = lm.text || lm.message || '';
+                last_from = last_from || lm.from || lm.from_user || null;
+              }
+            }
+          }
+        }
+
+        const last_ts = it.last_ts || it.updated_at || it.created_at || (Array.isArray(it.messages) && it.messages.length ? (it.messages[it.messages.length-1] && (it.messages[it.messages.length-1].ts || it.messages[it.messages.length-1].timestamp || it.messages[it.messages.length-1].time)) : null) || null;
+
+        const message_count = (typeof it.message_count === 'number') ? it.message_count : (typeof it.messages === 'number' ? it.messages : (Array.isArray(it.messages) ? it.messages.length : 0));
+
+        return { username, last_message: last_message || '', last_from: last_from || '', last_ts, message_count };
+      }).filter(Boolean);
+
+      // sort newest first by last_ts
+      items.sort((a,b) => {
+        const ta = a.last_ts ? new Date(String(a.last_ts).replace(' ','T')).getTime() : 0;
+        const tb = b.last_ts ? new Date(String(b.last_ts).replace(' ','T')).getTime() : 0;
+        return tb - ta;
+      });
+
+      // render
+      chatListEl.innerHTML = '';
+      for (const d of items) {
+        const li = document.createElement('div');
+        li.className = 'chat-item';
+        li.setAttribute('data-username', d.username || '');
+        const avatarLetter = d.username ? escapeHtml(String(d.username[0]).toUpperCase()) : 'U';
+        const timeLabel = d.last_ts ? formatDateShort(d.last_ts) : '-';
+        const sender = d.last_from ? escapeHtml(String(d.last_from)) : '';
+        const lastMessageText = d.last_message ? escapeHtml(truncate(d.last_message, 120)) : '(belum ada pesan)';
+        const msgCountLabel = (typeof d.message_count === 'number' && d.message_count > 0) ? `<span class="badge">${d.message_count} pesan</span>` : '';
+
+        li.innerHTML = `
+          <div class="left">
+            <div class="avatar" aria-hidden="true">${avatarLetter}</div>
+            <div class="meta-col">
+              <div class="name">${escapeHtml(d.username || 'unknown')}</div>
+              <div class="preview">
+                ${ sender ? `<span class="from">${sender}:</span>` : '' }
+                <span class="text">${lastMessageText}</span>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="time">${escapeHtml(timeLabel)}</div>
+            <div class="iconify" data-icon="mdi:chevron-right" style="font-size:18px;color:var(--muted)"></div>
+          </div>
+        `;
+        li.addEventListener('click', ()=> openChatFor(d.username));
+        chatListEl.appendChild(li);
+      }
+
+    } catch (err) {
+      console.error('loadChatList error', err);
+      chatListEl.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Kesalahan saat memuat daftar chat.</div>';
+    }
+  }
+
+  // ------------------ Conversation load & render ------------------
+  let currentChatUser = null;
+
+  function appendMessageToWindow(msg){
+    const fromRaw = msg.from || msg.from_user || msg.sender || '';
+    const from = String(fromRaw).toLowerCase();
+    const isAdminMsg = (from === 'admin' || (window.__me && window.__me.username && from === String(window.__me.username).toLowerCase()));
+    const row = document.createElement('div');
+    row.className = 'message-row ' + (isAdminMsg ? 'admin' : 'user');
+
+    const avatar = document.createElement('div'); avatar.className = 'avatar-small';
+    avatar.textContent = isAdminMsg ? (String(window.__me && window.__me.username || 'A').slice(0,1).toUpperCase()) : String(currentChatUser || 'U').slice(0,1).toUpperCase();
+
+    const bubble = document.createElement('div'); bubble.className = 'msg-bubble';
+    const text = msg.text || msg.message || msg.body || '';
+    const ts = msg.ts || msg.timestamp || msg.time || '';
+    bubble.innerHTML = `<div class="txt">${escapeHtml(String(text))}</div><span class="ts">${escapeHtml(String(ts))}</span>`;
+
+    if (isAdminMsg) {
+      row.appendChild(bubble);
+      row.appendChild(avatar);
+    } else {
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+    }
+    chatWindow.appendChild(row);
+  }
+
+  async function loadConversationFor(username){
+    if (!username) return;
+    chatWindow.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Memuat percakapan...</div>';
+    try {
+      const url = isAdmin ? ('/api/support/admin/chat/' + encodeURIComponent(username)) : ('/api/support/chat/' + encodeURIComponent(username));
+      const r = await fetch(url, { credentials:'same-origin', cache:'no-cache', headers:{ 'Accept':'application/json' }});
+      if (!r.ok) {
+        // fallback to /me for non-admin
+        if (!isAdmin && sessionUsernameLocal && sessionUsernameLocal.toLowerCase() === String(username).toLowerCase()) {
+          const rr = await fetch('/api/support/chat/me', { credentials:'same-origin', cache:'no-cache' });
+          if (rr.ok) {
+            const body2 = await rr.json().catch(()=>null);
+            if (body2 && body2.status && body2.data) {
+              renderChatBody(body2.data);
+              return;
+            }
+          }
+        }
+        chatWindow.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Belum ada percakapan.</div>';
+        return;
+      }
+      const body = await r.json().catch(()=>null);
+      if (!body || !body.status || !body.data) {
+        chatWindow.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Percakapan kosong.</div>';
+        return;
+      }
+
+      // body.data can be an object { username, messages: [...] } or an array; normalize
+      const chatData = body.data;
+      renderChatBody(chatData);
+    } catch (err) {
+      console.error('loadConversationFor error', err);
+      chatWindow.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Gagal memuat percakapan.</div>';
+    }
+  }
+
+  function renderChatBody(chat){
+    lastKnownTsForCurrentChat = null;
+    const msgs = Array.isArray(chat.messages) ? chat.messages : [];
+    chatWindow.innerHTML = '';
+    if (!msgs.length) {
+      chatWindow.innerHTML = '<div style="color:var(--muted);padding:12px;text-align:center">Belum ada percakapan.</div>';
+      return;
+    }
+    for (const m of msgs) appendMessageToWindow(m);
+    const last = msgs[msgs.length - 1];
+    if (last && (last.ts || last.timestamp || last.time)) lastKnownTsForCurrentChat = last.ts || last.timestamp || last.time;
+    else if (chat.updated_at) lastKnownTsForCurrentChat = chat.updated_at;
+    setTimeout(()=> { try { chatWindow.scrollTop = chatWindow.scrollHeight; } catch(e){} }, 60);
+  }
+
+  function openChatFor(username){
+    currentChatUser = username;
+    // show modal (match visual behavior)
+    const modalRoot = document.getElementById('modalRoot');
+    if (modalRoot) modalRoot.classList.add('active');
+    chatPanel.classList.add('active');
+    chatPanel.setAttribute('aria-hidden','false');
+    chatPanelTitle.textContent = 'Chat — ' + (username || '');
+    chatMessageInput.value = '';
+    chatPanelAdminActions.style.display = isAdmin ? 'flex' : 'none';
+    loadConversationFor(username);
+    startPollingForChat(username);
+  }
+
+  function closeChatPanel(){
+    stopPolling();
+    currentChatUser = null;
+    const modalRoot = document.getElementById('modalRoot');
+    if (modalRoot) modalRoot.classList.remove('active');
+    chatPanel.classList.remove('active');
+    chatPanel.setAttribute('aria-hidden','true');
+    chatWindow.innerHTML = '';
+  }
+
+  chatBackBtn && chatBackBtn.addEventListener('click', (e)=>{ e.preventDefault(); closeChatPanel(); });
+
+  // ------------------ Polling logic (efficient) ------------------
+  function startPollingForChat(username){
+    stopPolling();
+    pollTimer = setInterval(async ()=> {
+      try {
+        if (!currentChatUser) return;
+        if (isAdmin) {
+          const r = await fetch('/api/support/admin/chats', { credentials:'same-origin', cache:'no-cache' });
+          if (!r.ok) return;
+          const body = await r.json().catch(()=>null);
+          if (!body || !body.status || !Array.isArray(body.data)) return;
+          const item = body.data.find(it => (it.username || '').toLowerCase() === String(currentChatUser).toLowerCase());
+          const last_ts = item ? (item.last_ts || item.updated_at || null) : null;
+          if (last_ts && last_ts !== lastKnownTsForCurrentChat) {
+            await loadConversationFor(currentChatUser);
+            await loadChatList();
+          }
+        } else {
+          const r = await fetch('/api/support/chat/me', { credentials:'same-origin', cache:'no-cache' });
+          if (!r.ok) return;
+          const body = await r.json().catch(()=>null);
+          if (!body || !body.status || !body.data) return;
+          const msgs = Array.isArray(body.data.messages) ? body.data.messages : [];
+          const last = msgs.length ? (msgs[msgs.length-1].ts || msgs[msgs.length-1].timestamp || msgs[msgs.length-1].time) : null;
+          if (last && last !== lastKnownTsForCurrentChat) {
+            if (String(currentChatUser).toLowerCase() === String(body.data.username || '').toLowerCase()) {
+              await loadConversationFor(currentChatUser);
+            } else {
+              await loadChatList();
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('poll error', err);
+      }
+    }, 3000);
+  }
+
+  function stopPolling(){ if (pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+
+  // ------------------ Send message ------------------
+  let sending = false;
+  async function sendAdminMessage(){
+    if (sending) return;
+    const text = (chatMessageInput.value || '').trim();
+    if (!text) return;
+    if (!currentChatUser) return;
+    sending = true;
+    chatSendBtn.disabled = true;
+    chatSendBtn.textContent = 'MENGIRIM...';
+    try {
+      const payload = { from: 'admin', message: text };
+      const res = await fetch('/api/support/chat/' + encodeURIComponent(currentChatUser), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const js = await res.json().catch(()=>null);
+      if (!res.ok || !js || !js.status) {
+        console.error('send failed', js);
+        alert('Gagal mengirim pesan.');
+      } else {
+        chatMessageInput.value = '';
+        await loadConversationFor(currentChatUser);
+        await loadChatList();
+      }
+    } catch (err) {
+      console.error('sendAdminMessage error', err);
+      alert('Gagal mengirim pesan.');
+    } finally {
+      sending = false;
+      chatSendBtn.disabled = false;
+      chatSendBtn.textContent = 'KIRIM';
+      chatMessageInput.focus();
+    }
+  }
+
+  chatSendBtn && chatSendBtn.addEventListener('click', (e)=>{ e.preventDefault(); sendAdminMessage(); });
+  chatMessageInput && chatMessageInput.addEventListener('keydown', (e)=>{ if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); sendAdminMessage(); } });
+
+  // ------------------ Delete chat (admin-only) ------------------
+  deleteChatBtn && deleteChatBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return alert('Hanya admin yang dapat menghapus percakapan.');
+    if (!currentChatUser) return;
+    if (!confirm('Hapus percakapan untuk ' + currentChatUser + ' ? Tindakan ini tidak dapat dibatalkan.')) return;
+    try {
+      const r = await fetch('/api/support/chat/' + encodeURIComponent(currentChatUser), {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'Accept':'application/json' }
+      });
+      const body = await r.json().catch(()=>null);
+      if (!r.ok || !body || !body.status) {
+        alert('Gagal menghapus percakapan.');
+        return;
+      }
+      alert('Percakapan dihapus.');
+      closeChatPanel();
+      await loadChatList();
+    } catch (err) {
+      console.error('delete chat error', err);
+      alert('Gagal menghapus percakapan.');
+    }
+  });
+
+  // initial load
+  window.addEventListener('load', async ()=>{
+    await loadSessionInfo();
+    await loadChatList();
+    window.reloadAdminChatList = loadChatList;
+    window.openAdminChat = openChatFor;
+  });
+
+})();
+</script>
+</body>
+</html>

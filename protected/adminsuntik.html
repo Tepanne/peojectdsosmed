@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard Admin — Layanan Nokos</title>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+    <style>
+        :root {
+          --bg: #f5f7fa;
+          --primary: #935EB2;
+          --sidebar-bg: #7D54BB;
+          --white: #fff;
+          --sidebar-width: 300px;
+          --overlay-opacity: 0.5;
+          --transition-fast: .28s cubic-bezier(.2,.9,.2,1);
+          --card-radius: 8px;
+          --muted: #6b6b6b;
+          --purple-grad: linear-gradient(180deg,#C2A2D5 0%, #935EB2 100%);
+          --purple-light: #F6EDF7;
+          --tap: 44px;
+        }
+
+        @font-face {
+            font-family: 'SF Pro Display';
+            font-weight: 600;
+            src: local('SF Pro Display Semibold'), local('SFProDisplay-Semibold'), local('SF Pro'), local('-apple-system');
+            font-display: swap;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 600; }
+        html, body { height: 100%; }
+
+        body {
+            font-size: 12px;
+            background: var(--bg);
+            color: var(--primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 10px;
+            padding-bottom: 12px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1.25;
+            -ms-touch-action: manipulation;
+            touch-action: manipulation;
+        }
+
+        .top-header {
+            width: 100%;
+            max-width: 980px;
+            height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            margin-bottom: 10px;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 1080;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+        }
+
+        .top-left { display:flex; align-items:center; gap:6px; color:var(--primary); font-size:13px; cursor:pointer; }
+        .top-right { display:flex; align-items:center; gap:8px; }
+        .user-icon-wrapper { width:30px; height:30px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:14px; }
+
+        .btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            min-height: var(--tap);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hamburgerIcon { width:28px; height:28px; border-radius:6px; transition: background var(--transition-fast), transform .12s ease; display:inline-flex; align-items:center; justify-content:center; }
+
+    .sidebar {
+      position:fixed; top:0; left:0; bottom:0; width:300px; background:var(--sidebar-bg);
+      z-index:1200; transition:transform .32s cubic-bezier(.2,.9,.2,1); padding:20px 16px;
+      box-shadow:2px 0 8px rgba(0,0,0,0.2); overflow-y:auto; -webkit-overflow-scrolling:touch;
+      display:flex; flex-direction:column; gap:1px; transform:translateX(-100%); will-change:transform;
+    }
+    .sidebar.active { transform:translateX(0); }
+    .sidebar-logo { width:100%; max-width:180px; margin-bottom:10px; display:block; }
+    .sidebar-menu-title { color:white; font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+    .sidebar-menu-item { color:white; text-decoration:none; padding:12px 16px; border-radius:8px; display:block; margin-bottom:8px; font-size:14px; font-weight:600; transition:background .18s, transform .12s; }
+    .sidebar-menu-item:hover { background: rgba(255,255,255,0.08); transform:translateX(4px); }
+    .sidebar-menu-item.active { background: rgba(255,255,255,0.12); position:relative; }
+    .sidebar-menu-item.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:white; opacity:0.8; border-top-right-radius:4px; border-bottom-right-radius:4px; }
+    .sidebar-overlay { position:fixed; inset:0; background: rgba(0,0,0,0.5); z-index:1100; display:none; }
+    .sidebar-overlay.active { display:block; }
+        body.sidebar-open { overflow:hidden; touch-action:none; }
+
+        .api-key-panel {
+            width: 100%;
+            max-width: 940px;
+            background: #fff;
+            border-radius: var(--card-radius);
+            padding: 8px;
+            border: 1px dashed rgba(0,0,0,0.06);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+            font-size:12px;
+            flex-wrap:wrap;
+        }
+
+        .api-key-panel .hint { color:var(--muted); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+        .api-key-input { height:34px; padding:0 8px; border-radius:8px; border:1px solid rgba(147,94,178,0.12); font-weight:700; font-size:12px; background:#fcfbfd; color:var(--primary); }
+
+        .api-key-btn { height:34px; padding:0 10px; border-radius:8px; background:var(--purple-grad); color:white; border:0; font-weight:800; font-size:12px; }
+
+        .container { max-width:940px; margin:0 auto; width:100%; padding:0 10px; }
+
+        h1 { font-size:18px; color:#3d2350; margin:8px 0 10px; font-weight:800; }
+
+        /* CARD: grid-based so we can align rows precisely */
+        .svc-dash-card {
+            position: relative;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            box-shadow: 0 3px 10px rgba(59,23,80,0.04);
+            border: 1px solid rgba(147,94,178,0.06);
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: 160px 1fr 160px 72px; /* left | mid | right (price) | side (detail) */
+            grid-template-rows: auto auto auto; /* row1: name, row2: profit, row3: totals/detail row */
+            gap: 8px 12px;
+            align-items: center;
+            overflow: hidden;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .svc-col-left { grid-column: 1 / 2; grid-row: 1 / 3; display:flex; flex-direction:column; gap:6px; min-width:0; } /* spans name+profit */
+        .svc-col-mid-name { grid-column: 2 / 3; grid-row: 1 / 2; display:flex; align-items:center; gap:8px; min-width:0; }
+        .svc-col-mid-profit { grid-column: 2 / 3; grid-row: 2 / 3; display:flex; align-items:center; gap:8px; min-width:0; }
+        .svc-col-right-prices { grid-column: 3 / 4; grid-row: 3 / 4; display:flex; align-items:center; gap:8px; justify-content:flex-start; }
+        .svc-col-side-detail { grid-column: 4 / 5; grid-row: 3 / 4; display:flex; align-items:center; justify-content:center; } /* detail sits on same row as prices */
+
+        .svc-card-id { font-size:10px; color:var(--primary); font-weight:800; }
+        .svc-card-title {
+            font-size:14px;
+            color: #6a2f79;
+            font-weight:800;
+            line-height:1.1;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .svc-row { display:flex; gap:6px; align-items:center; min-width:0; width:100%; }
+        .svc-label { width:50px; font-size:12px; color:#6a2f79; font-weight:800; flex-shrink:0; display:flex; align-items:center; }
+
+        .svc-input { flex:1; display:flex; gap:6px; align-items:center; min-width:0; }
+
+        /* Nama & Profit box lebih pendek */
+        .svc-input input {
+            flex:1;
+            min-width:0;
+            padding:7px 8px;
+            border-radius:8px;
+            border:1px solid rgba(147,94,178,0.12);
+            font-weight:800;
+            font-size:13px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+            max-width:160px;
+            background:#fff;
+            height:34px;
+        }
+
+        /* Tombol lebih pendek (Nama, Profit, Detail) — same size */
+        .svc-inline-btn {
+            flex: 0 0 64px;
+            height: 34px;
+            border-radius: 8px;
+            border: 0;
+            background: var(--purple-grad);
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 12px rgba(147,94,178,0.12);
+            white-space: nowrap;
+            font-size: 12px;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            padding: 0 8px;
+        }
+
+        .svc-inline-btn.small { height:34px; font-size:12px; flex:0 0 64px; padding:0 8px; }
+
+        .svc-price-block {
+            display:flex;
+            gap:6px;
+            align-items:center;
+            padding:6px 8px;
+            border-radius:8px;
+            border:1px solid rgba(147,94,178,0.06);
+            background:var(--purple-light);
+            min-width:64px;
+            max-width:160px;
+            font-size:12px;
+            line-height:1;
+            flex:0 0 auto;
+            overflow:hidden;
+        }
+
+        .svc-price-block .label-small { font-size:11px; font-weight:800; color:#6a2f79; white-space:nowrap; }
+        .svc-price-block .price-num { font-size:12px; font-weight:900; color:#3d2350; white-space:nowrap; max-width:100px; overflow:hidden; text-overflow:ellipsis; }
+
+        /* make sure the 3rd row (totals + detail) stays on one line and not overflow */
+        @media (max-width:920px){
+            .svc-dash-card {
+                grid-template-columns: 1fr 1fr; /* left content | right controls */
+                grid-template-rows: auto auto auto;
+            }
+            .svc-col-left { grid-column: 1 / 2; grid-row: 1 / 2; }
+            .svc-col-mid-name { grid-column: 1 / 2; grid-row: 2 / 3; }
+            .svc-col-mid-profit { grid-column: 1 / 2; grid-row: 3 / 4; }
+            .svc-col-right-prices { grid-column: 2 / 3; grid-row: 2 / 3; justify-content:flex-start; margin-left:0; }
+            .svc-col-side-detail { grid-column: 2 / 3; grid-row: 3 / 4; justify-content:flex-start; }
+        }
+
+        @media (max-width:720px) {
+            .svc-dash-card { gap:6px; padding:10px; grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; }
+            .svc-col-left { grid-column: 1 / 2; grid-row: 1 / 2; }
+            .svc-col-mid-name { grid-column: 1 / 2; grid-row: 2 / 3; }
+            .svc-col-mid-profit { grid-column: 1 / 2; grid-row: 3 / 4; }
+            .svc-col-right-prices { grid-column: 1 / 2; grid-row: 4 / 5; justify-content:flex-start; }
+            .svc-col-side-detail { grid-column: 1 / 2; grid-row: 4 / 5; justify-content:flex-end; }
+            .svc-input input { max-width:100%; white-space:normal; }
+        }
+
+        /* services dashboard */
+        .services-dashboard { position:fixed; inset:0; z-index:1500; background:var(--bg); display:none; overflow:auto; -webkit-overflow-scrolling:touch; }
+        .services-dashboard.active { display:block; }
+        .services-dash-inner { max-width:980px; margin:0 auto; padding:8px 10px 24px; position:relative; }
+
+        .services-dash-header { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+        .services-dash-title { font-size:15px; font-weight:800; color:var(--primary); }
+
+        /* SEARCH BAR FULL above table (almost full width) */
+        .services-search-full {
+            display:flex;
+            gap:8px;
+            align-items:center;
+            margin:8px 0 12px 0;
+            width:100%;
+        }
+        .services-search-full input {
+            flex: 1 1 auto;
+            padding:10px 12px;
+            border-radius:8px;
+            border:1px solid rgba(0,0,0,0.08);
+            font-weight:700;
+            font-size:14px;
+        }
+        .services-search-full .btn { flex: 0 0 auto; }
+
+        .services-list-wrap { margin-top:8px; overflow:auto; }
+        .services-table-wrapper { width:100%; overflow:auto; -webkit-overflow-scrolling:touch; }
+        .services-table { width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 6px 18px rgba(59,23,80,0.03); min-width:700px; }
+        .services-table thead { background: linear-gradient(180deg, rgba(147,94,178,0.06), rgba(147,94,178,0.03)); }
+        .services-table th, .services-table td { padding:8px 10px; text-align:left; border-bottom:1px solid rgba(0,0,0,0.05); font-weight:700; color:var(--primary); font-size:12px; }
+
+        .svc-heart-btn { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:transparent; border:none; cursor:pointer; transition:background-color .2s ease; }
+        .svc-heart-btn .iconify { font-size:16px; color:#ccc; transition:color .2s ease; }
+        .svc-heart-btn:hover .iconify { color:#ff3b30; }
+        .svc-heart-btn.heart-active .iconify { color:#ff3b30; }
+
+        input, textarea, select, button { -webkit-appearance:none; appearance:none; outline:none; box-shadow:none; }
+        input, textarea { border:1px solid rgba(147,94,178,0.12) !important; background:#fff !important; color:#3d2350; border-radius:8px; padding:7px 8px; font-size:13px; font-weight:700; }
+        input:focus, textarea:focus { outline:none !important; -webkit-box-shadow:0 0 0 6px rgba(147,94,178,0.06) !important; box-shadow:0 0 0 6px rgba(147,94,178,0.06) !important; border-color:rgba(147,94,178,0.22) !important; }
+
+        /* modal detail */
+        #svcDetailBackdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:2000; align-items:center; justify-content:center; }
+        .svc-detail-modal { background:#fff; border-radius:12px; padding:12px; width:92%; max-width:600px; max-height:90vh; overflow-y:auto; box-shadow:0 12px 30px rgba(0,0,0,0.18); }
+        .svc-detail-row { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+        .svc-detail-row.band { background:var(--purple-light); border-radius:8px; padding:8px 10px; }
+        .svc-detail-row .label { min-width:110px; font-size:12px; color:#6a2f79; font-weight:800; }
+
+        .svc-detail-row .value { flex:1; font-size:13px; color:#3d2350; white-space:pre-wrap; text-align:left; font-weight:700; }
+
+        /* home bubble placed flush to the right, directly above cart bubble (mentok) */
+        .services-home-bubble {
+            position: fixed;
+            right: 12px; /* same as cart */
+            bottom: 70px; /* directly above cart (cart bottom 12 + cart height 46 + 12 spacing = 70) */
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1600;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+            border: 3px solid rgba(255,255,255,0.95);
+            cursor: pointer;
+        }
+
+        /* cart bubble in the true corner */
+        .cart-bubble { position:fixed; right:12px; bottom:12px; width:46px; height:46px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; z-index:1700; box-shadow:0 8px 20px rgba(0,0,0,0.18); border:3px solid rgba(255,255,255,0.9); cursor:pointer; transition:transform .14s, box-shadow .14s; }
+        .cart-bubble .badge { position:absolute; top:6px; right:6px; min-width:14px; height:14px; padding:0 4px; border-radius:999px; background:#ff3b30; color:white; font-size:11px; font-weight:700; display:none; align-items:center; justify-content:center; }
+
+        /* small loader for heart action */
+        .loader-inline {
+          width:18px; height:18px; border-radius:50%; border:2px solid rgba(0,0,0,0.06); border-top-color: rgba(147,94,178,0.9); animation: spin .9s linear infinite; display:inline-block;
+        }
+        @keyframes spin { from { transform:rotate(0deg);} to { transform:rotate(360deg);} }
+
+        /* default profit panel small note */
+        .small-note { font-size:11px; color:var(--muted); font-weight:700; margin-left:6px; }
+
+        /* --- Custom styles for the improved card search panel --- */
+        #cardSearchPanel {
+          align-items: center;
+          padding: 12px;
+          gap: 12px;
+        }
+
+        /* wrapper to allow icon inside the input */
+        .search-input-wrapper {
+          position: relative;
+          flex: 1 1 auto;
+          min-width: 180px;
+          width: 100%;
+          max-width: 720px;
+        }
+
+        /* make the search input larger and transparent background */
+        #cardSearchInput {
+          width: 100%;
+          height: 48px;
+          padding: 10px 44px 10px 14px; /* room for icon on right */
+          border-radius: 10px;
+          border: 1px solid rgba(0,0,0,0.08);
+          background: transparent; /* NO background as requested */
+          font-size: 15px;
+          font-weight: 800;
+          color: #3d2350;
+          box-shadow: none;
+        }
+
+        /* subtle focus ring */
+        #cardSearchInput:focus {
+          box-shadow: 0 0 0 6px rgba(147,94,178,0.06);
+          outline: none;
+        }
+
+        /* search icon placed inside input on the right */
+        .search-input-wrapper .search-icon {
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 18px;
+          color: var(--muted);
+          pointer-events: none;
+        }
+
+        /* remove default small hint text styling for the removed element (keeps layout safe) */
+        #cardSearchPanel .hint { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar" aria-hidden="true">
+        <img src="assets/renzo.png" alt="Renzo Logo" class="sidebar-logo" onerror="this.style.display='none'">
+        <div class="sidebar-menu-title">
+            <span class="iconify" data-icon="mdi:menu" style="font-size:16px; color:white;"></span>
+            Menu
+        </div>
+        <a href="/penghasilan" class="sidebar-menu-item">Penghasilan</a>
+        <a href="/admin" class="sidebar-menu-item">Setting User</a>
+        <a href="/adminnokos" class="sidebar-menu-item">Layanan Nokos Medanpedia</a>
+        <a href="/virtusimservice" class="sidebar-menu-item">Layanan nokos virtusim</a>
+        <a href="/adminsuntik" class="sidebar-menu-item active">Layanan Suntik</a>
+        <a href="/adminriwayatorder" class="sidebar-menu-item">Riwayat Order Layanan</a>
+        <a href="/adminaccdepo" class="sidebar-menu-item">Acc Deposit</a>
+        <a href="/adminedittext" class="sidebar-menu-item">Edit Teks</a>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Top header -->
+    <div class="top-header" role="banner">
+        <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0" aria-label="Buka menu">
+            <span id="hamburgerIcon" class="iconify" data-icon="mdi:menu" style="font-size:16px; cursor:pointer;"></span>
+            <span>Menu</span>
+        </div>
+        <div class="top-right">
+            <div class="user-icon-wrapper" title="Admin">
+                <span class="iconify" data-icon="mdi:account" style="font-size: 14px; color: white;"></span>
+            </div>
+            <a href="/login" id="logoutLink" style="text-decoration:none"><button class="btn">Logout</button></a>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="container">
+        <h1>Dashboard Admin</h1>
+        <div class="api-key-panel" id="apiKeyPanel" title="Server 1 API (admin only): Tekan Alt+M untuk fokus">
+            <div class="hint">Server 1 Credentials (admin only):</div>
+            <input id="medanApiIdInput" class="api-key-input" placeholder="API ID (angka)" style="width:100px" />
+            <input id="medanKeyInput" class="api-key-input" placeholder="Kosongkan untuk menghapus API key" />
+            <button id="medanKeySaveBtn" class="api-key-btn">Simpan API Key</button>
+        </div>
+
+        <!-- NEW: Default Profit panel for Medanpedia (below API Key) -->
+        <div class="api-key-panel" id="medanDefaultProfitPanel" title="Default profit Medanpedia (admin)">
+            <div class="hint">Default Profit Suntik1(angka atau persen)</div>
+            <input id="medanDefaultProfitInput" class="api-key-input" placeholder="Contoh: 10% atau 5000" style="width:160px" />
+            <button id="medanDefaultProfitSaveBtn" class="api-key-btn">Simpan Default</button>
+            <div id="medanDefaultProfitNote" class="small-note">(Kosong => 10%)</div>
+        </div>
+
+        <!-- Searchbar untuk mencari kartu layanan berdasarkan ID (full-width, di bawah Default Profit) -->
+        <div class="api-key-panel" id="cardSearchPanel" title="Cari layanan berdasarkan ID">
+          <!-- removed the previous hint text as requested -->
+          <div class="search-input-wrapper" style="display:flex; align-items:center;">
+            <input id="cardSearchInput" class="api-key-input" placeholder="Cari Berdasarkan ID Layanan" aria-label="Cari Berdasarkan ID Layanan" />
+            <span class="search-icon iconify" data-icon="mdi:magnify" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- MAIN CARDS: diisi dari sheet (endpoint /api/medanpedia/services/saved) -->
+        <div id="addedServices" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Services Dashboard -->
+    <div id="servicesDashboard" class="services-dashboard" aria-hidden="true">
+        <div class="services-dash-inner">
+            <div class="services-dash-header">
+                <div class="services-dash-title">Pilih Layanan </div>
+            </div>
+
+            <!-- full-width search bar above the table -->
+            <div class="services-search-full">
+                <input id="servicesSearchInput" placeholder="Cari layanan (nama / kategori)..." aria-label="Cari layanan" />
+                <button id="servicesRefreshBtn" class="btn">Muat Ulang</button>
+            </div>
+
+            <div id="servicesStatus" style="color:#444; font-weight:700; margin-top:6px;">—</div>
+            <div class="services-list-wrap">
+                <div class="services-table-wrapper">
+                    <table class="services-table" role="table" aria-label="Daftar Layanan">
+                        <thead>
+                            <tr>
+                                <th style="width:52px">Fav</th>
+                                <th style="width:72px">ID</th>
+                                <th>Nama</th>
+                                <th style="width:110px">Harga</th>
+                                <th style="width:56px">Min</th>
+                                <th style="width:56px">Max</th>
+                                <th style="width:160px">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="servicesTableBody">
+                            <!-- rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- home bubble (mentok di pojok kanan-bawah, tepat di atas cart) -->
+            <button id="servicesHomeBubble" class="services-home-bubble" title="Kembali ke dashboard utama" aria-label="Kembali">
+                <span class="iconify" data-icon="mdi:home" style="font-size:20px;color:#fff"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal konfirmasi logout -->
+    <div class="renzo-modal-backdrop" id="renzoModalBackdrop" aria-hidden="true" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:2000; display:flex; align-items:center; justify-content:center;">
+        <div class="renzo-modal" role="dialog" aria-modal="true" id="renzoModal" style="display:flex;flex-direction:column;gap:8px;padding:12px;max-width:480px; background:#fff; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.18);">
+            <h3 id="renzoModalTitle" style="font-size:15px">Notifikasi</h3>
+            <p id="renzoModalMessage" style="font-size:13px">Pesan...</p>
+            <div class="actions" style="display:flex;justify-content:flex-end;gap:8px">
+                <button class="btn btn-close" id="renzoModalClose">Batal</button>
+                <button class="btn btn-ok" id="renzoModalOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart bubble (true corner) -->
+    <a href="#" id="cartBubble" class="cart-bubble" title="Keranjang" aria-label="Keranjang" role="button">
+        <span class="iconify" data-icon="mdi:cart" style="font-size:16px;"></span>
+        <span class="badge" id="cartBadge">0</span>
+    </a>
+
+ <script src="/protected-assets/adminsuntik.js" defer></script>
+
+ <script>
+   // Minimal helper to support showing icon if Iconify hasn't rendered immediately
+   // (the page already loads Iconify; this is a small safeguard)
+   document.addEventListener('DOMContentLoaded', () => {
+     // keep existing behavior: focus alt+m to API key input (as hinted previously)
+     window.addEventListener('keydown', (e) => {
+       if (e.altKey && (e.key === 'm' || e.key === 'M')) {
+         const el = document.getElementById('medanKeyInput');
+         if (el) {
+           el.focus();
+           el.select && el.select();
+         }
+       }
+     });
+   });
+ </script>
+</body>
+</html>

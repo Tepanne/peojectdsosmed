@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Riwayat — Suntik Sosmed (RENZO)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Iconify -->
+  <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+  <style>
+    :root{
+      --bg:#f5f7fa;
+      --primary:#935EB2;           /* teks umum layanan */
+      --sidebar-bg:#7D54BB;
+      --white:#fff;
+      --muted:#7f8894;
+      --card-bg:#fff;
+      --purple-top:#7D54BB;
+      --purple-mid:#935EB2;
+      --red:#ff6b6b;
+      --green:#2ea44f;
+      --yellow:#e6a700;
+      --gray:#8a8f98;
+      --accent: #9736D0;           /* warna ungu (header title) */
+      --accent-20: rgba(151,54,208,0.20); /* ungu 20% */
+      --data-text: #935EB2;        /* warna teks data */
+      --title-accent: #9736D0;     /* warna "Riwayat Pemesanan" */
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,Roboto,Arial,sans-serif;
+      font-size:14px;background:var(--bg);color:var(--primary);
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;
+      padding-top:16px;padding-bottom:20px;overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Header / Sidebar */
+    .top-header{width:100%;max-width:1000px;height:50px;display:flex;justify-content:space-between;align-items:center;padding:16px;margin-bottom:16px;position:sticky;top:0;background:var(--bg);z-index:1080;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .top-left{display:flex;align-items:center;gap:8px;color:var(--primary);font-weight:700;font-size:22px;cursor:pointer}
+    .top-right{display:flex;align-items:center;gap:12px;position:relative}
+
+    /* ==== PROFILE ICON: disesuaikan seperti kode OTP Nokos ==== */
+    .user-icon-wrapper {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+    }
+    .user-icon-wrapper .iconify { font-size: 18px; color: white; }
+
+    .btn{background:var(--primary);color:var(--white);border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:700}
+
+    /* ===== SIDEBAR (modified: brand img + consistent size/behavior) ===== */
+    .sidebar{position:fixed;top:0;left:0;width:300px;height:100vh;background:var(--sidebar-bg);z-index:1100;transition:transform .32s cubic-bezier(.2,.9,.2,1);padding:20px 16px;box-shadow:2px 0 8px rgba(0,0,0,.18);overflow-y:auto;display:flex;flex-direction:column;gap:1px;transform:translateX(-100%);will-change:transform}
+    .sidebar.active{transform:translateX(0)}
+    .sidebar-brand { width:100%; margin:0 0 12px 0; text-align:center; display:block; position:relative; overflow:visible; pointer-events:none; padding-left:4px; }
+    .sidebar-brand img{
+      width: calc(100% - 24px); max-width: none; height:auto; display:block; margin:-8px auto 12px; padding:0; border-radius:6px; box-shadow:none;
+      -webkit-user-drag:none; image-rendering:-webkit-optimize-contrast; position:relative; left:0; transform:none; z-index:1150; pointer-events:auto;
+      object-fit:contain; max-height:80px; cursor:pointer; outline:none;
+    }
+    .sidebar-brand img:focus{ box-shadow:0 0 0 4px rgba(147,94,178,0.16); border-radius:6px; }
+
+    .sidebar-logo{display:none} /* kept for fallback but hidden because we use image brand now */
+
+    .sidebar-section-title{color:white;font-size:14px;font-weight:700;margin:20px 0 8px 0;display:flex;align-items:center;gap:8px}
+    .sidebar-menu-item{color:white;text-decoration:none;padding:10px 16px;border-radius:8px;display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;font-weight:600;transition:background .18s,transform .12s;padding-left:40px;position:relative;min-height:36px}
+    .sidebar-menu-item:hover{background:rgba(255,255,255,0.08);transform:translateX(4px)}
+    .sidebar-menu-item.active{background:rgba(255,255,255,0.12)}
+    .sidebar-menu-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:white;opacity:0.8;border-top-right-radius:4px;border-bottom-right-radius:4px}
+
+    .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1090;display:none;opacity:.5;transition:opacity .2s}
+    .sidebar-overlay.active{display:block}
+
+    /* Page layout */
+    .container{display:flex;flex-direction:column;align-items:center;width:100%;max-width:1000px;gap:16px;padding:0 16px}
+    .riwayat-wrapper{width:360px;background:var(--card-bg);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.06);border:1px solid rgba(16,24,40,.03)}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .title-container{text-align:center;margin:8px 0 10px;line-height:1}
+    .title-riwayat{font-weight:900;color:var(--title-accent);font-size:22px;letter-spacing:.3px}
+    .title-sosmed{font-weight:800;color:var(--primary);font-size:16px;text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+
+    /* Search and actions */
+    .search-bar{display:flex;gap:8px;align-items:center;background:linear-gradient(90deg,var(--purple-top),var(--purple-mid));color:white;padding:8px 10px;border-radius:999px;margin-bottom:12px}
+    .search-bar input{flex:1;background:transparent;border:none;outline:none;color:white;font-weight:700;font-size:13px;padding:4px 6px}
+    .search-bar input::placeholder{ color: rgba(255,255,255,0.95); font-weight:700; opacity:1; }
+
+    .action-buttons{display:flex;gap:8px;margin-bottom:10px}
+    .btn-ghost{flex:1;padding:8px 10px;border-radius:8px;background:linear-gradient(90deg,var(--purple-top),var(--purple-mid));color:white;font-weight:800;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+
+    /* Card (list item) */
+    .card{background:linear-gradient(180deg,#F6EEFB,#F1E6F8);border-radius:10px;padding:10px;margin-bottom:10px;box-shadow:0 3px 12px rgba(0,0,0,.05);border:1px solid rgba(147,94,178,.06);position:relative}
+    .card-header{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+    .card-header>.date-box,.card-header>.status-box{flex:1 1 0;min-width:0;background:var(--card-bg);border-radius:6px;padding:6px;font-weight:800;color:var(--primary);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+    .card-header>.date-box{cursor:pointer}
+    .card-body{font-size:13px;color:#333;line-height:1.4}
+    .card-body div{margin:3px 0}
+    .target-link{color:#333;word-break:break-all;font-size:12px}
+
+    .muted{color:var(--muted);font-weight:700;font-size:12px}
+    .empty{text-align:center;color:var(--muted);padding:14px 6px;font-weight:800}
+    .loading{text-align:center;padding:12px 6px;color:var(--primary);font-weight:800}
+
+    /* Profile / dropdown / simple modals */
+    .profile-dropdown{position:absolute;right:0;top:56px;width:300px;background:var(--card-bg);border-radius:10px;box-shadow:0 14px 30px rgba(16,24,40,.08);padding:12px;display:none;z-index:2000}
+    .profile-dropdown.active{display:block}
+    .profile-head{padding:8px 12px;border-radius:8px;background:transparent;display:flex;flex-direction:column;gap:6px}
+    .profile-name{font-weight:800;color:#222}
+    .profile-email{font-size:13px;color:var(--muted);opacity:.95}
+    .divider{height:1px;background:#f0f0f3;margin:8px 0;border-radius:2px}
+    .saldo-row{display:flex;align-items:center;gap:10px;padding:8px 12px}
+    .saldo-label{font-size:13px;color:var(--muted)}
+    .saldo-value{font-weight:800;color:#111}
+    .dropdown-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#333;text-decoration:none;font-weight:700}
+    .dropdown-logout{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#d04545;cursor:pointer;font-weight:800}
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:3000}
+    .modal-overlay.active{display:flex}
+    .modal{width:92%;max-width:420px;background:white;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.12);text-align:left}
+    .modal h3{margin-bottom:8px;font-size:16px;color:var(--primary)}
+    .modal p{margin-bottom:12px;color:#555;font-size:13px;white-space:pre-line}
+    .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+    .modal .btn-cancel{background:#f0f3f7;color:#333;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+    .modal .btn-confirm{background:var(--primary);color:white;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:800}
+
+    .copy-btn{background:transparent;border:1px solid rgba(0,0,0,.06);padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+
+    /* DETAIL MODAL (formatted like gambar) */
+    .detail-modal-box{
+      width:92%; max-width:400px; background:white; border-radius:12px; padding:0; box-shadow:0 20px 40px rgba(0,0,0,.18); overflow:hidden; font-weight:800;
+    }
+    .detail-modal-header{
+      padding:16px 14px; text-align:center; border-bottom:0;
+      color:var(--title-accent); font-size:22px; font-weight:900; position:relative;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .detail-modal-header .close-btn{
+      position:absolute; right:12px; top:10px; background:transparent; border:0; font-size:16px; cursor:pointer; color:var(--title-accent); font-weight:900;
+    }
+    .detail-modal-content{padding:6px 0 6px; max-height:70vh; overflow:auto;}
+    .detail-row{
+      display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid rgba(0,0,0,0.03);
+    }
+    .detail-row .label{min-width:110px; font-size:12px; color:var(--title-accent); font-weight:900}
+    .detail-row .value{flex:1; font-size:13px; color:var(--data-text); text-align:left; font-weight:800; word-break:break-word}
+
+    .detail-modal-content .detail-row:nth-child(odd){ background: #fff; }
+    .detail-modal-content .detail-row:nth-child(even){ background: var(--accent-20); }
+
+    /* REFILL POPUP: compact, alternating, pill dan badge */
+    .svc-detail-modal{
+      background:#fff;border-radius:12px;padding:12px 12px 56px;box-shadow:0 12px 30px rgba(0,0,0,.14);position:relative;
+      max-width:640px;width:92%;
+    }
+    .refill-modal-header{
+      display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 8px 6px;border-bottom:0;color:var(--accent);font-weight:900;font-size:22px;
+    }
+    .refill-modal-header .icon-wrap{
+      width:48px;height:48px;border-radius:10px;background:transparent;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:34px;
+    }
+
+    .refill-table{width:100%;margin-top:6px;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,0.04);box-shadow:none;font-size:13px}
+    .refill-table .refill-row{display:flex;align-items:center;padding:8px 10px;border-radius:0;}
+    .refill-table .refill-row:nth-child(odd){background:#fff;}
+    .refill-table .refill-row:nth-child(even){background: var(--accent-20);}
+    .refill-table .refill-row:first-child{border-top-left-radius:8px;border-top-right-radius:8px;}
+    .refill-table .refill-row:last-child{border-bottom-left-radius:8px;border-bottom-right-radius:8px;}
+    .refill-copy-left{
+      width:40px;height:40px;border-radius:10px;border:0;background:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:10px;flex:0 0 auto;color:#fff;font-weight:800;font-size:16px;
+      box-shadow:0 6px 14px rgba(151,54,208,0.14);
+    }
+    .refill-copy-left:disabled{opacity:0.4;cursor:not-allowed}
+    .refill-copy-left .iconify{font-size:18px;line-height:1;display:inline-block;vertical-align:middle}
+    .refill-id-pill{ background:transparent; color:#111; padding:6px 8px; border-radius:8px; font-weight:800; display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between; font-size:13px }
+
+    .refill-id-pill .id-text{ font-weight:900; color:var(--data-text); font-size:13px; max-width:65%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; }
+    .refill-status{font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;white-space:nowrap;display:inline-block;vertical-align:middle;box-shadow:0 4px 10px rgba(0,0,0,.04)}
+    .refill-status.pending{background:rgba(230,167,0,.12);color:var(--yellow);border:1px solid rgba(230,167,0,.12)}
+    .refill-status.success{background:rgba(46,164,79,.08);color:var(--green);border:1px solid rgba(46,164,79,.08)}
+    .refill-status.failed{background:rgba(208,77,77,.06);color:var(--red);border:1px solid rgba(208,77,77,.06)}
+    .refill-status.default{background:rgba(240,240,243,1);color:#111;border:1px solid rgba(0,0,0,0.04)}
+
+    .refill-action-fab{
+      position:absolute; right:14px; bottom:14px; width:54px; height:54px; border-radius:12px; background:var(--accent); color:#fff;
+      display:flex;align-items:center;justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.12); cursor:pointer; border:none; font-weight:900;
+    }
+    .refill-action-fab .iconify{font-size:22px;line-height:1}
+
+    @media (min-width:600px){
+      .title-riwayat{font-size:24px}
+    }
+    @media (max-width:520px){
+      .riwayat-wrapper{width:94%}
+      .detail-modal-box{max-width:94%}
+      .svc-detail-modal{padding-bottom:72px}
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-brand" role="banner">
+      <!-- logo image will be injected/managed by JS -->
+      <img id="sidebarLogoImg" alt="Logo RENZO" src="" />
+    </div>
+
+    <div class="sidebar-section-title"><span class="iconify" data-icon="mdi:apps" style="font-size:16px;color:white"></span>LAYANAN</div>
+    <div class="sidebar-section-title" style="pointer-events:none;background:transparent;cursor:default"><span class="iconify" data-icon="mdi:rocket" style="font-size:16px;color:white"></span>Suntik Sosmed</div>
+    <a href="/order-suntik-sosmed" class="sidebar-menu-item">Order Suntik Sosmed</a>
+    <a href="/riwayat-suntik-sosmed" class="sidebar-menu-item active">Riwayat Suntik Sosmed</a>
+    <a href="/panduan-suntik-sosmed" class="sidebar-menu-item">Panduan Suntik Sosmed</a>
+    <div class="sidebar-section-title"><span class="iconify" data-icon="mdi:phone" style="font-size:16px;color:white"></span>NOKOS</div>
+    <a href="/order-nokos" class="sidebar-menu-item">Order Nokos</a>
+    <a href="/otp-nokos" class="sidebar-menu-item">Otp Nokos</a>
+    <a href="/riwayat-nokos" class="sidebar-menu-item">Riwayat Nokos</a>
+    <a href="/panduan-nokos" class="sidebar-menu-item">Panduan Nokos</a>
+    <div class="sidebar-section-title"><span class="iconify" data-icon="mdi:wallet" style="font-size:16px;color:white"></span>SALDO & TRANSAKSI</div>
+    <a href="/deposit" class="sidebar-menu-item">DEPOSIT</a>
+    <a href="/riwayat-deposit" class="sidebar-menu-item">RIWAYAT DEPOSIT</a>
+    <div class="_drag_close_handle" aria-hidden="true"></div>
+  </div>
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <!-- TOP HEADER -->
+  <div class="top-header" id="topHeader">
+    <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:26px;cursor:pointer"></span>
+      <span>Menu</span>
+    </div>
+    <div class="top-right">
+      <!-- PROFILE ICON: markup dan atribut disamakan dengan style OTP Nokos -->
+      <div id="profileBtn" class="user-icon-wrapper" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Akun saya">
+        <span class="iconify" data-icon="mdi:account" style="font-size:18px;color:white"></span>
+      </div>
+
+      <div id="profileDropdown" class="profile-dropdown" role="menu" aria-hidden="true">
+        <div class="profile-head"><div class="profile-name" id="ddName">-</div><div class="profile-email" id="ddEmail">-</div></div>
+        <div class="divider"></div>
+        <div class="saldo-row" aria-hidden="false"><div class="saldo-label">Sisa Saldo :</div><div class="saldo-value" id="ddSaldo">Rp 0</div></div>
+        <div class="divider"></div>
+        <a class="dropdown-link" href="/pengaturan-akun" id="ddSettings"><span class="iconify" data-icon="mdi:cog-outline" style="font-size:16px;color:#666"></span><span>Pengaturan Akun</span></a>
+        <div style="height:6px"></div>
+        <div class="dropdown-logout" id="ddLogout" role="menuitem"><span class="iconify" data-icon="mdi:exit-to-app" style="font-size:16px;color:#d04545"></span><span>Keluar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Modal -->
+  <div id="logoutModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDesc">
+      <h3 id="logoutTitle">Konfirmasi Logout</h3>
+      <p id="logoutDesc">Apakah Anda yakin ingin keluar dari akun?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">Batal</button>
+        <button class="btn-confirm" id="modalConfirm">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refill Modal -->
+  <div id="refillModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div id="refillModalBox" class="svc-detail-modal" role="dialog" aria-modal="true" aria-labelledby="refillTitle" aria-describedby="refillDesc">
+      <div class="refill-modal-header" role="heading" aria-level="1">
+        <div class="icon-wrap" id="refillHeaderIcon">
+          <span class="iconify" data-icon="mdi:autorenew" data-inline="false" aria-hidden="true"></span>
+        </div>
+        <div id="refillTitle" style="font-size:22px;padding-left:6px;color:var(--accent)">Refill</div>
+      </div>
+
+      <!-- refill content -->
+      <div id="refillModalContent" style="margin:8px 0 56px;"></div>
+
+      <!-- floating action button -->
+      <button id="refillActionFab" class="refill-action-fab" title="Minta refill" aria-label="Minta refill">
+        <span class="iconify" data-icon="mdi:autorenew" data-inline="false" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ID Modal -->
+  <div id="idModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="idModalTitle" aria-describedby="idModalDesc">
+      <h3 id="idModalTitle">ID</h3>
+      <pre id="idModalDesc" style="white-space:pre-wrap;font-weight:700;color:#111;font-size:16px">-</pre>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <button class="copy-btn" id="idCopyBtn" aria-label="Salin ID">Salin ID</button>
+        <div id="idCopiedInfo" style="font-size:13px;color:var(--muted);display:none">Tersalin!</div>
+      </div>
+      <div class="modal-actions"><button class="btn-cancel" id="idCloseBtn">Tutup</button></div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="detail-modal-box" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailDesc">
+      <div class="detail-modal-header">
+        <button class="close-btn" id="detailCloseBtn" aria-label="Tutup">✕</button>
+        <div id="detailTitle">Riwayat Pemesanan</div>
+      </div>
+      <div id="detailModalContent" class="detail-modal-content" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Page content -->
+  <div class="container page-wrapper">
+    <div class="title-container" role="heading" aria-level="1">
+      <div class="title-riwayat">RIWAYAT</div>
+      <div class="title-sosmed">SUNTIK SOSMED</div>
+    </div>
+
+    <section class="riwayat-wrapper" aria-label="Riwayat Suntik Sosmed">
+      <div class="header"><div style="width:22px"></div></div>
+
+      <div class="search-bar" role="search" aria-label="Cari berdasarkan ID atau Target">
+        <span class="iconify" data-icon="mdi:magnify" data-inline="false" aria-hidden="true"></span>
+        <input id="searchInput" type="text" placeholder="Cari berdasarkan ID / Target / Layanan" aria-label="Cari order" />
+      </div>
+
+      <div class="action-buttons">
+        <button id="refreshBtn" class="btn-ghost" type="button" aria-label="Refresh">
+          <span class="iconify" data-icon="mdi:refresh" data-inline="false" aria-hidden="true" style="font-size:16px"></span>
+          <span>Refresh</span>
+        </button>
+
+        <button id="orderAgainBtn" class="btn-ghost" type="button" aria-label="Order lagi">
+          <span class="iconify" data-icon="mdi:cart-plus" data-inline="false" aria-hidden="true" style="font-size:16px"></span>
+          <span>Order lagi</span>
+        </button>
+      </div>
+
+      <div id="ordersContainer" aria-live="polite">
+        <div id="ordersLoading" class="loading">Memuat pesanan...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /***** Sidebar logo handling + drag-to-close + existing UI logic *****/
+
+    // logo urls (ganti sesuai kebutuhan)
+    const LOGO_URLS = [
+      'https://image2url.com/r2/bucket2/images/1766722067452-9f81f3ed-c474-41f7-ac80-2f77457b4c44.png'
+    ];
+
+    // Sidebar elements
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const hamburgerArea = document.getElementById('hamburgerArea');
+
+    // Profile elements
+    const profileBtn = document.getElementById('profileBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const ddName = document.getElementById('ddName');
+    const ddEmail = document.getElementById('ddEmail');
+    const ddSaldo = document.getElementById('ddSaldo');
+    const ddLogout = document.getElementById('ddLogout');
+
+    // modal refs
+    const logoutModalOverlay = document.getElementById('logoutModalOverlay');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalConfirm = document.getElementById('modalConfirm');
+
+    // refill/id/detail modals refs (kept as in original)
+    const refillModalOverlay = document.getElementById('refillModalOverlay');
+    const refillModalBox = document.getElementById('refillModalBox');
+    const refillModalContent = document.getElementById('refillModalContent');
+    const refillActionFab = document.getElementById('refillActionFab');
+    const refillHeaderIcon = document.getElementById('refillHeaderIcon');
+
+    const idModalOverlay = document.getElementById('idModalOverlay');
+    const idModalDesc = document.getElementById('idModalDesc');
+    const idCopyBtn = document.getElementById('idCopyBtn');
+    const idCloseBtn = document.getElementById('idCloseBtn');
+    const idCopiedInfo = document.getElementById('idCopiedInfo');
+
+    const detailModalOverlay = document.getElementById('detailModalOverlay');
+    const detailModalContent = document.getElementById('detailModalContent');
+    const detailCloseBtn = document.getElementById('detailCloseBtn');
+
+    const sidebarLogoImg = document.getElementById('sidebarLogoImg');
+
+    // set sidebar logo (load & fallback)
+    (function setSidebarLogo(){
+      if(!sidebarLogoImg) return;
+      const tryUrl = (Array.isArray(LOGO_URLS) && LOGO_URLS.length) ? LOGO_URLS[0] : '';
+      if(!tryUrl){ sidebarLogoImg.style.display = 'none'; return; }
+      sidebarLogoImg.src = tryUrl;
+      sidebarLogoImg.alt = 'Logo RENZO';
+      sidebarLogoImg.addEventListener('error', ()=>{ sidebarLogoImg.style.display = 'none'; });
+      sidebarLogoImg.addEventListener('load', ()=>{ sidebarLogoImg.style.display = 'block'; });
+      // accessibility: act like button
+      sidebarLogoImg.setAttribute('role','button');
+      sidebarLogoImg.setAttribute('tabindex','0');
+      sidebarLogoImg.setAttribute('aria-label','Beranda');
+    })();
+
+    // logo behaves as home (close sidebar and redirect to /user or call onHomeClicked)
+    (function setupLogoHomeBehavior(){
+      if (!sidebarLogoImg) return;
+      function goHomeLogic(){
+        try{ closeSidebar(); } catch(e){}
+        if (typeof window.onHomeClicked === 'function') {
+          try{ window.onHomeClicked(); } catch(err){ console.error('onHomeClicked error', err); }
+          return;
+        }
+        window.location.href = '/user';
+      }
+      sidebarLogoImg.addEventListener('click', function(e){
+        e.preventDefault();
+        goHomeLogic();
+      });
+      sidebarLogoImg.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goHomeLogic();
+        }
+      });
+    })();
+
+    // open/close/toggle sidebar
+    function openSidebar(){ if(!sidebar) return; sidebar.classList.add('active'); sidebar.setAttribute('aria-hidden','false'); if(sidebarOverlay){ sidebarOverlay.classList.add('active'); sidebarOverlay.setAttribute('aria-hidden','false'); } }
+    function closeSidebar(){ if(!sidebar) return; sidebar.classList.remove('active'); sidebar.setAttribute('aria-hidden','true'); if(sidebarOverlay){ sidebarOverlay.classList.remove('active'); sidebarOverlay.setAttribute('aria-hidden','true'); } setTimeout(()=>{ try{ if(sidebar) sidebar.style.removeProperty('transform'); if(sidebarOverlay) sidebarOverlay.style.removeProperty('opacity'); }catch(e){} }, 360); }
+    function toggleSidebar(){ sidebar && sidebar.classList.contains('active') ? closeSidebar() : openSidebar(); }
+    if (hamburgerArea) hamburgerArea.addEventListener('click', toggleSidebar);
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+    window.addEventListener('keydown', (e)=>{ if ((e.altKey||e.metaKey) && e.key.toLowerCase()==='m'){ e.preventDefault(); toggleSidebar(); }});
+
+    // Profile dropdown toggle
+    function showProfileDropdown(){ profileDropdown.classList.add('active'); profileDropdown.setAttribute('aria-hidden','false'); profileBtn.setAttribute('aria-expanded','true'); }
+    function hideProfileDropdown(){ profileDropdown.classList.remove('active'); profileDropdown.setAttribute('aria-hidden','true'); profileBtn.setAttribute('aria-expanded','false'); }
+    if(profileBtn) profileBtn.addEventListener('click', (e)=>{ e.stopPropagation(); if(profileDropdown.classList.contains('active')) hideProfileDropdown(); else showProfileDropdown(); });
+    document.addEventListener('click', (e)=>{ if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) hideProfileDropdown(); });
+    document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') hideProfileDropdown(); });
+
+    // logout wiring
+    if(modalCancel) modalCancel.addEventListener('click', (e)=>{ e.preventDefault(); logoutModalOverlay.classList.remove('active'); logoutModalOverlay.setAttribute('aria-hidden','true'); });
+    if(ddLogout) ddLogout.addEventListener('click', (e)=>{ e.preventDefault(); logoutModalOverlay.classList.add('active'); logoutModalOverlay.setAttribute('aria-hidden','false'); });
+    if(modalConfirm) modalConfirm.addEventListener('click', async (e)=>{ e.preventDefault(); try{ await fetch('/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'}}); }catch(e){} window.location.href = '/login'; });
+
+    /* Drag-to-close implementation for sidebar (pointer + touch) */
+    (function(){
+      if (!sidebar) return;
+      const dragHandle = document.querySelector('._drag_close_handle') || sidebar;
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+      let sidebarWidth = sidebar.getBoundingClientRect().width || 300;
+      let pointerId = null;
+
+      function onPointerDown(e){
+        if (!sidebar.classList.contains('active')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        try { e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId); } catch(err){}
+        isDragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        currentX = startX;
+        sidebarWidth = sidebar.getBoundingClientRect().width || sidebarWidth;
+        sidebar.style.transition = 'none';
+        if (sidebarOverlay) sidebarOverlay.style.transition = 'none';
+      }
+      function onPointerMove(e){
+        if (!isDragging || e.pointerId !== pointerId) return;
+        currentX = e.clientX;
+        let delta = currentX - startX;
+        if (delta > 0) delta = 0;
+        const translateX = Math.max(delta, -sidebarWidth);
+        sidebar.style.transform = `translateX(${translateX}px)`;
+        if (sidebarOverlay) {
+          const prog = 1 - Math.abs(translateX) / sidebarWidth;
+          sidebarOverlay.style.opacity = String(0.5 * prog);
+        }
+      }
+      function onPointerUp(e){
+        if (!isDragging || e.pointerId !== pointerId) return;
+        isDragging = false;
+        try { e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch(err){}
+        const delta = currentX - startX;
+        const absDelta = Math.abs(delta);
+        const threshold = Math.min(sidebarWidth * 0.32, 220);
+        sidebar.style.transition = '';
+        if (sidebarOverlay) sidebarOverlay.style.transition = '';
+        if (absDelta > threshold) {
+          sidebar.style.transform = `translateX(-100%)`;
+          if (sidebarOverlay) sidebarOverlay.style.opacity = '0';
+          setTimeout(()=> closeSidebar(), 240);
+        } else {
+          sidebar.style.transform = '';
+          if (sidebarOverlay) sidebarOverlay.style.opacity = '';
+        }
+      }
+
+      dragHandle.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+
+      // Touch fallback
+      let touchActive = false;
+      let touchStartX = 0;
+      let touchCurrentX = 0;
+      function touchStartHandler(ev){
+        if (!sidebar.classList.contains('active')) return;
+        touchActive = true;
+        touchStartX = ev.touches[0].clientX;
+        touchCurrentX = touchStartX;
+        sidebarWidth = sidebar.getBoundingClientRect().width || sidebarWidth;
+        sidebar.style.transition = 'none';
+        if (sidebarOverlay) sidebarOverlay.style.transition = 'none';
+      }
+      function touchMoveHandler(ev){
+        if (!touchActive) return;
+        touchCurrentX = ev.touches[0].clientX;
+        let delta = touchCurrentX - touchStartX;
+        if (delta > 0) delta = 0;
+        const translateX = Math.max(delta, -sidebarWidth);
+        sidebar.style.transform = `translateX(${translateX}px)`;
+        if (sidebarOverlay) {
+          const prog = 1 - Math.abs(translateX) / sidebarWidth;
+          sidebarOverlay.style.opacity = String(0.5 * prog);
+        }
+      }
+      function touchEndHandler(ev){
+        if (!touchActive) return;
+        touchActive = false;
+        const delta = touchCurrentX - touchStartX;
+        const absDelta = Math.abs(delta);
+        const threshold = Math.min(sidebarWidth * 0.32, 220);
+        sidebar.style.transition = '';
+        if (sidebarOverlay) sidebarOverlay.style.transition = '';
+        if (absDelta > threshold) {
+          sidebar.style.transform = `translateX(-100%)`;
+          if (sidebarOverlay) sidebarOverlay.style.opacity = '0';
+          setTimeout(()=> closeSidebar(), 240);
+        } else {
+          sidebar.style.transform = '';
+          if (sidebarOverlay) sidebarOverlay.style.opacity = '';
+        }
+      }
+
+      sidebar.addEventListener('touchstart', touchStartHandler, {passive:true});
+      window.addEventListener('touchmove', touchMoveHandler, {passive:true});
+      window.addEventListener('touchend', touchEndHandler);
+
+    })();
+
+    /* ----------------- rest of original script (auth, UI, modals, fetching) ----------------- */
+
+    // auth populate
+    async function mustBeAuthenticated(){
+      try{
+        const r = await fetch('/api/me',{credentials:'same-origin'});
+        if(!r.ok) return null;
+        const me = await r.json().catch(()=>null);
+        if(!me) return null;
+        ddName.textContent = me.username || '-';
+        ddEmail.textContent = me.email || (me.username || '-');
+        let w = String(me.wallet || '0').replace(/[^\d\-]/g,'') || '0';
+        ddSaldo.textContent = 'Rp ' + (Number(w) || 0).toLocaleString('id-ID');
+        return me;
+      }catch(err){ console.error('auth check failed',err); return null; }
+    }
+
+    /* ------------------ utilities ------------------ */
+    function pickField(row, candidates){
+      if(!row || typeof row !== 'object') return '';
+      for(const k of candidates){
+        if(!k) continue;
+        for(const key of Object.keys(row)){
+          if(String(key).toLowerCase() === String(k).toLowerCase()){
+            return String(row[key] || '');
+          }
+        }
+      }
+      for(const k of candidates) { if(row[k] !== undefined) return String(row[k]); }
+      return '';
+    }
+
+    function mapStatusToClass(s){
+      if(!s) return 'status-other';
+      const t = String(s).toLowerCase();
+      if(/(pending|menunggu)/i.test(t)) return 'status-pending';
+      if(/(processing|proses|in progress)/i.test(t)) return 'status-processing';
+      if(/(cancel|canceled|batal|failed|gagal)/i.test(t)) return 'status-canceled';
+      if(/(siap|ready|done|completed|success|sukses|selesai)/i.test(t)) return 'status-siap';
+      return 'status-other';
+    }
+
+    function parseRefillDays(refillText){
+      if(refillText===null||typeof refillText==='undefined') return 0;
+      const s=String(refillText).trim();
+      if(!s) return 0;
+      const m=s.match(/(?:refill[:\s\-]*)?([0-9]{1,4})\s*(?:hari|hari(s)?|days?|d\b)?/i);
+      if(m&&m[1]){ const n=parseInt(m[1],10); if(!isNaN(n)&&n>=0) return n; }
+      const mm=s.match(/([0-9]{1,4})/);
+      if(mm&&mm[1]) return parseInt(mm[1],10)||0;
+      return 0;
+    }
+
+    function parseTimestampToDate(ts){
+      if(ts===null||typeof ts==='undefined') return null;
+      let raw=String(ts).trim();
+      if(raw==='') return null;
+      raw = raw.replace(/\bWIB\b|\bWITA\b|\bWIT\b/gi, '').trim();
+      raw = raw.replace(/\s*,\s*/, ' ');
+      raw = raw.replace(/(\d{1,2})\.(\d{2})(?:\.(\d{2,4}))?/g,(m,g1,g2,g3)=>{ return g3?`${g1}:${g2}:${g3}`:`${g1}:${g2}`; });
+      const parsed1 = Date.parse(raw);
+      if(!isNaN(parsed1)) return new Date(parsed1);
+      let m = raw.match(/^\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*$/);
+      if(m){ const day=parseInt(m[1],10); const month=parseInt(m[2],10)-1; let year=parseInt(m[3],10); if(year<100) year+=2000; const hh=m[4]?parseInt(m[4],10):0; const mmn=m[5]?parseInt(m[5],10):0; const ss=m[6]?parseInt(m[6],10):0; const d=new Date(year,month,day,hh,mmn,ss); if(!isNaN(d.getTime())) return d;}
+      m = raw.match(/^\s*(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*$/);
+      if(m){ const year=parseInt(m[1],10); const month=parseInt(m[2],10)-1; const day=parseInt(m[3],10); const hh=m[4]?parseInt(m[4],10):0; const mmn=m[5]?parseInt(m[5],10):0; const ss=m[6]?parseInt(m[6],10):0; const d=new Date(year,month,day,hh,mmn,ss); if(!isNaN(d.getTime())) return d; }
+      const digits = raw.replace(/[^0-9]/g,'');
+      if(/^\d{14}$/.test(digits)){ const year=parseInt(digits.slice(0,4),10); const month=parseInt(digits.slice(4,6),10)-1; const day=parseInt(digits.slice(6,8),10); const hh=parseInt(digits.slice(8,10),10); const mi=parseInt(digits.slice(10,12),10); const ss=parseInt(digits.slice(12,14),10); const d=new Date(year,month,day,hh,mi,ss); if(!isNaN(d.getTime())) return d; }
+      return null;
+    }
+
+    function computeRemainingFromTimestamp(ts, daysAllowed){
+      if(!ts||!daysAllowed||Number(daysAllowed)<=0) return null;
+      const d = parseTimestampToDate(ts);
+      if(!d||isNaN(d.getTime())) return null;
+      const now = Date.now();
+      const startMs = d.getTime();
+      const totalAllowedMs = Number(daysAllowed) * 24 * 60 * 60 * 1000;
+      const elapsedMs = now - startMs;
+      const effectiveElapsed = elapsedMs < 0 ? 0 : elapsedMs;
+      const remainingMs = totalAllowedMs - effectiveElapsed;
+      if(remainingMs <= 0) return { expired:true, msLeft:0, days:0, hours:0, minutes:0, pretty:'Refill kadaluarsa' };
+      const days = Math.floor(remainingMs/(24*3600*1000));
+      const hours = Math.floor((remainingMs%(24*3600*1000))/(3600*1000));
+      const minutes = Math.floor((remainingMs%(3600*1000))/(60*1000));
+      const pretty = `${days} hari ${hours} jam ${minutes} menit`;
+      return { expired:false, msLeft:remainingMs, days, hours, minutes, pretty };
+    }
+
+    function formatDateOnlyForUI(ts){
+      if(!ts) return '-';
+      const d = parseTimestampToDate(ts);
+      if(!d||isNaN(d.getTime())) return String(ts);
+      try{ return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ const dd=('0'+d.getDate()).slice(-2); const mm=('0'+(d.getMonth()+1)).slice(-2); const yy=d.getFullYear(); return dd+'/'+mm+'/'+yy; }
+    }
+
+    function decodeHtmlEntities(str){ if(!str&&str!==0) return ''; try{ const txt=document.createElement('textarea'); txt.innerHTML=String(str); return txt.value; }catch(e){ return String(str).replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#039;/g,"'"); } }
+
+    function cleanHtmlToText(s){ if(!s&&s!==0) return ''; let t=String(s); t=t.replace(/\\r\\n/g,'\n'); t=t.replace(/\\n/g,'\n'); t=t.replace(/\r\n/g,'\n'); t=t.replace(/\r/g,'\n'); t=t.replace(/<\s*br\s*\/?\s*>/gi,'\n'); t=t.replace(/<\/?[^>]+(>|$)/g,''); t=decodeHtmlEntities(t); t=t.replace(/\t+/g,' '); t=t.replace(/[ \u00A0]+/g,' '); t=t.replace(/\n{3,}/g,'\n\n'); return t.trim(); }
+
+    /* ---------- parse col11/col12 ---------- */
+    function parseRefillIdsStatuses(row){
+      const rawIds = pickField(row, ['col11','refill_ids','id_refill','col11']) || '';
+      const rawStatuses = pickField(row, ['col12','refill_statuses','status_refill','col12']) || '';
+      const idTokens = rawIds.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+      const statusTokens = rawStatuses.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+      // return arrays (may contain duplicates) - dedupe later when rendering
+      const ids = idTokens.map(tok=>{
+        const m = tok.match(/(?:Refill\s*\d+\s*[:\-]?\s*)?(.*)/i);
+        const candidate = m&&m[1]?m[1].trim():tok;
+        const num = candidate.match(/\d{3,}/);
+        return (num?num[0]:candidate);
+      });
+      const statuses = statusTokens.map(tok=>{
+        const m = tok.match(/(?:Status\s*\d+\s*[:\-]?\s*)?(.*)/i);
+        return (m&&m[1])?m[1].trim():tok;
+      });
+      return { ids, statuses };
+    }
+
+    /* ---------- render refill modal content (status colored) ---------- */
+    function renderRefillModalContent(row){
+      refillModalContent.innerHTML = '';
+
+      if(!row){
+        const box=document.createElement('div');
+        box.className='svc-detail-row';
+        const lbl=document.createElement('div'); lbl.className='label'; lbl.textContent='Refill:';
+        const val=document.createElement('div'); val.className='value'; val.textContent='Informasi refill tidak tersedia.';
+        box.appendChild(lbl); box.appendChild(val);
+        refillModalContent.appendChild(box);
+        return;
+      }
+
+      const orderId = pickField(row,['orderId','orderid','id','invoice','trx','trx_id','no','col3'])||'';
+      const timestamp = pickField(row,['timestamp','date','waktu','created_at','createdAt','time','col8'])||'';
+      const refillText = pickField(row,['refill','refill_status','refillstatus','keterangan','col7'])||'';
+      const refillDays = parseRefillDays(refillText);
+      const remaining = (refillDays && timestamp) ? computeRemainingFromTimestamp(timestamp, refillDays) : null;
+      const parsed = parseRefillIdsStatuses(row);
+      const rawIds = parsed.ids || [];
+      const rawStatuses = parsed.statuses || [];
+
+      // Build deduped list of { id, status }
+      const map = new Map();
+      for(let i=0;i<rawIds.length;i++){
+        const id = String(rawIds[i] || '').trim();
+        if(!id) continue;
+        const status = String(rawStatuses[i] || '').trim();
+        if(!map.has(id)){
+          map.set(id, status || '');
+        } else {
+          const prev = map.get(id) || '';
+          if(!prev && status) map.set(id, status);
+        }
+      }
+      const entries = [];
+      if(map.size>0){
+        for(const [id, status] of map.entries()){
+          entries.push({ id, status });
+        }
+      } else if(refillText && refillText.trim()){
+        entries.push({ id: refillText.trim(), status: (refillDays? String(refillDays) + ' hari' : '') });
+      }
+
+      const listWrap = document.createElement('div');
+      listWrap.className = 'refill-table';
+
+      if(entries.length > 0){
+        entries.forEach((entry, idx)=>{
+          const rid = entry.id;
+          const statusText = entry.status || '';
+
+          const rowEl = document.createElement('div');
+          rowEl.className = 'refill-row';
+
+          const left = document.createElement('div');
+          left.className = 'col-left';
+          left.style.display = 'flex';
+          left.style.alignItems = 'center';
+          left.style.width = '100%';
+
+          const copyLeft = document.createElement('button');
+          copyLeft.className = 'refill-copy-left';
+          copyLeft.title = 'Salin ' + rid;
+          copyLeft.type = 'button';
+          copyLeft.innerHTML = '<span class="iconify" data-icon="mdi:content-copy" data-inline="false"></span>';
+          copyLeft.addEventListener('click', async (ev)=>{
+            ev.stopPropagation();
+            const toCopy = String(rid);
+            try{ await navigator.clipboard.writeText(toCopy); copyLeft.innerHTML = '✓'; setTimeout(()=>{ copyLeft.innerHTML = '<span class="iconify" data-icon="mdi:content-copy" data-inline="false"></span>'; },900); }
+            catch(e){ fallbackCopy(toCopy); }
+          });
+
+          const pill = document.createElement('div');
+          pill.className = 'refill-id-pill';
+
+          const idSpan = document.createElement('span');
+          idSpan.className = 'id-text';
+          idSpan.textContent = String(rid);
+
+          const statusSpan = document.createElement('span');
+          const st = String(statusText || '');
+          if(/(pending|menunggu)/i.test(st)){
+            statusSpan.className = 'refill-status pending';
+            statusSpan.textContent = st || 'pending';
+          } else if(/(success|sukses|done|completed|siap)/i.test(st)){
+            statusSpan.className = 'refill-status success';
+            statusSpan.textContent = st || 'sukses';
+          } else if(/(failed|gagal|cancel|batal)/i.test(st)){
+            statusSpan.className = 'refill-status failed';
+            statusSpan.textContent = st || 'gagal';
+          } else {
+            statusSpan.className = 'refill-status default';
+            statusSpan.textContent = st && st.trim() ? st : '—';
+          }
+
+          pill.appendChild(idSpan);
+          pill.appendChild(statusSpan);
+
+          left.appendChild(copyLeft);
+          left.appendChild(pill);
+
+          rowEl.appendChild(left);
+          listWrap.appendChild(rowEl);
+        });
+      } else {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'refill-row';
+        const left = document.createElement('div');
+        left.className = 'col-left';
+        left.style.display = 'flex';
+        left.style.alignItems = 'center';
+        const copyLeft = document.createElement('button');
+        copyLeft.className = 'refill-copy-left';
+        copyLeft.title = 'Tidak ada ID';
+        copyLeft.type = 'button';
+        copyLeft.innerHTML = '<span class="iconify" data-icon="mdi:content-copy" data-inline="false"></span>';
+        copyLeft.disabled = true;
+        const pill = document.createElement('div'); pill.className = 'refill-id-pill';
+        const idSpan = document.createElement('span'); idSpan.className='id-text'; idSpan.textContent = 'Tidak ada (no refill)'; idSpan.style.fontWeight = '800';
+        const statusSpan = document.createElement('span'); statusSpan.className='refill-status default'; statusSpan.textContent = (refillDays && refillDays>0) ? (refillDays + ' hari') : '—';
+        pill.appendChild(idSpan); pill.appendChild(statusSpan);
+        left.appendChild(copyLeft); left.appendChild(pill);
+        rowEl.appendChild(left);
+        listWrap.appendChild(rowEl);
+      }
+
+      refillModalContent.appendChild(listWrap);
+
+      _currentRefillContext = row;
+    }
+
+    // fallback copy util used earlier
+    function fallbackCopy(text){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('Tersalin!'); }catch(e){ alert('Gagal menyalin ID: '+(e && e.message?e.message:'unknown')); } }
+
+    // create card
+    function createCardFromRow(row){
+      const orderId = pickField(row,['orderId','orderid','order_id','id','invoice','trx','trx_id','no','col3']);
+      const service = pickField(row,['service','layanan','service_name','nama','paket','product','col4']);
+      const price = pickField(row,['price','harga','amount','total','col5']);
+      const status = pickField(row,['status','stat','state','col6']);
+      let refill = pickField(row,['refill','refill_status','refillstatus','keterangan','col7']);
+      if(!String(refill).trim()) refill = '';
+      const timestamp = pickField(row,['timestamp','date','waktu','created_at','createdAt','time','col8']);
+      let target = pickField(row,['target','link','url','target_url','username','account','col9','i','col8']);
+      let quantity = pickField(row,['jumlah','quantity','qty','amount','count','total','col10','j']);
+      const refillDays = parseRefillDays(refill);
+      const remaining = (refillDays && timestamp) ? computeRemainingFromTimestamp(timestamp, refillDays) : null;
+
+      const wrapper = document.createElement('div'); wrapper.className='order-item';
+      const article = document.createElement('article'); article.className='card'; article.setAttribute('role','article'); article.setAttribute('aria-label','Order '+(orderId||(service||'')));
+      const hdr = document.createElement('div'); hdr.className='card-header';
+
+      const dateBox = document.createElement('div'); dateBox.className='date-box'; dateBox.title='Klik untuk menampilkan detail ID'; dateBox.textContent = orderId ? ('ID: ' + orderId) : '-'; dateBox.__row = row;
+
+      const refillBox = document.createElement('div'); refillBox.className='status-box'; refillBox.title='Refill';
+      const refillRaw = String(refill || '').trim();
+      const noRefillPattern = /\bno[\s_\-]*refill\b/i;
+      if(refillDays && refillDays > 0){
+        refillBox.textContent = 'Refill';
+        refillBox.title = `Refill ${refillDays} hari — Sisa: ${ (remaining ? remaining.pretty : '—') }`;
+        refillBox.classList.add('clickable');
+      } else if(refillRaw && noRefillPattern.test(refillRaw)){
+        refillBox.textContent = 'No refill';
+        refillBox.classList.add('no-refill');
+      } else if(refillRaw){
+        refillBox.textContent = refillRaw;
+      } else {
+        refillBox.textContent = '-';
+        refillBox.classList.add('no-refill');
+      }
+      refillBox.__row = row;
+
+      const statusBox = document.createElement('div'); statusBox.className='status-box'; statusBox.title='Status'; statusBox.textContent = status ? status : 'Pending'; statusBox.classList.add(mapStatusToClass(status));
+
+      hdr.appendChild(dateBox); hdr.appendChild(refillBox); hdr.appendChild(statusBox);
+
+      const body = document.createElement('div'); body.className='card-body';
+      const svc = document.createElement('div'); svc.innerHTML = '<strong style="color:var(--data-text)">'+ 'Layanan:' + '</strong> ' + (service || '-');
+      const qty = document.createElement('div'); qty.innerHTML = '<strong style="color:var(--data-text)">'+'Jumlah:' + '</strong> ' + (quantity || '-');
+      const trg = document.createElement('div'); trg.innerHTML = '<strong style="color:var(--data-text)">'+'Target:' + '</strong> ';
+      if(target){ const t = String(target).trim(); if(/^https?:\/\//i.test(t)){ const a=document.createElement('a'); a.href=t; a.textContent=t; a.target='_blank'; a.rel='noopener noreferrer'; a.className='target-link'; trg.appendChild(a); } else { const txt=document.createElement('span'); txt.className='target-link'; txt.textContent=t; trg.appendChild(txt); } } else { const dash=document.createElement('span'); dash.className='muted'; dash.textContent='-'; trg.appendChild(dash); }
+      const dateDisplay = document.createElement('div'); dateDisplay.className='muted'; dateDisplay.style.marginTop='4px'; dateDisplay.style.color='#000'; dateDisplay.textContent = (timestamp ? formatDateOnlyForUI(timestamp) : '-');
+
+      article.appendChild(hdr);
+      body.appendChild(svc); body.appendChild(qty); body.appendChild(trg); body.appendChild(dateDisplay);
+      const footer = document.createElement('div'); footer.style.marginTop='8px'; footer.style.display='flex'; footer.style.justifyContent='space-between'; footer.style.alignItems='center'; footer.style.gap='8px';
+      const left = document.createElement('div'); left.className='muted'; left.style.color='#000'; left.textContent = price ? ('Harga: ' + price) : '';
+      const right = document.createElement('div'); right.className='muted'; right.textContent = '';
+      footer.appendChild(left); footer.appendChild(right);
+      article.appendChild(body); article.appendChild(footer);
+
+      // dateBox click -> open ID modal (stop propagation so card click doesn't also fire)
+      dateBox.addEventListener('click', (e)=>{ e.stopPropagation(); const rowObj = dateBox.__row || null; openIdModalFromRow(rowObj); });
+
+      // refillBox click -> only open modal if refillDays>0 OR col11 exists; otherwise do nothing
+      refillBox.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const rowObj = refillBox.__row || null;
+        const parsed = parseRefillIdsStatuses(rowObj || {});
+        const hasRealIds = Array.isArray(parsed.ids) && parsed.ids.length>0;
+        if((refillDays && refillDays>0) || hasRealIds){
+          openRefillModalFromRow(rowObj);
+        } else {
+          // do nothing (no refill)
+        }
+      });
+
+      // whole card click -> open full detail modal
+      article.addEventListener('click', (e)=>{
+        // if clicked a link inside card, let it behave normally
+        if(e.target && (e.target.tagName === 'A' || e.target.closest && e.target.closest('a'))) return;
+        openDetailModalFromRow(row);
+      });
+
+      wrapper.appendChild(article);
+      return wrapper;
+    }
+
+    // fetch & render list
+    const ordersContainer = document.getElementById('ordersContainer');
+    const ordersLoading = document.getElementById('ordersLoading');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const orderAgainBtn = document.getElementById('orderAgainBtn');
+
+    let currentQuery = '';
+    let currentAbort = null;
+
+    function showLoading(){ ordersLoading.textContent='Memuat pesanan...'; ordersLoading.className='loading'; ordersLoading.style.display=''; }
+    function hideLoading(){ ordersLoading.style.display='none'; }
+    function showEmpty(){ const d=document.createElement('div'); d.className='empty'; d.textContent='Belum ada pesanan.'; ordersContainer.appendChild(d); }
+    function showError(msg){ const d=document.createElement('div'); d.className='empty'; d.textContent='Gagal memuat: ' + (msg || 'Server error'); ordersContainer.appendChild(d); }
+
+    async function fetchAndRenderOrders(q){
+      if(currentAbort) currentAbort.abort();
+      currentAbort = new AbortController();
+      const signal = currentAbort.signal;
+
+      ordersContainer.innerHTML=''; ordersContainer.appendChild(ordersLoading); showLoading();
+      const params = new URLSearchParams(); params.set('limit','200'); if(q) params.set('q',q);
+      try{
+        const res = await fetch('/api/medanpedia/orders?' + params.toString(), { credentials:'same-origin', signal });
+        if(!res.ok){ hideLoading(); ordersContainer.innerHTML=''; showError('HTTP '+res.status); return; }
+        const data = await res.json().catch(()=>null);
+        hideLoading(); ordersContainer.innerHTML='';
+        if(!data || !data.ok || !Array.isArray(data.rows) || data.rows.length === 0){ showEmpty(); return; }
+
+        try{
+          data.rows.sort((a,b)=>{
+            const tsKeys=['timestamp','date','waktu','created_at','createdAt','time'];
+            const taRaw = pickField(a, tsKeys);
+            const tbRaw = pickField(b, tsKeys);
+            const da = parseTimestampToDate(taRaw); const db = parseTimestampToDate(tbRaw);
+            const ta = (da && !isNaN(da.getTime())) ? da.getTime() : null;
+            const tb = (db && !isNaN(db.getTime())) ? db.getTime() : null;
+            if(ta !== null && tb !== null) return tb - ta;
+            if(ta !== null && tb === null) return -1;
+            if(ta === null && tb !== null) return 1;
+            const oa = Number(pickField(a,['orderId','orderid','id'])||0);
+            const ob = Number(pickField(b,['orderId','orderid','id'])||0);
+            return ob - oa;
+          });
+        }catch(e){ console.warn('Sorting orders failed, rendering without sort', e); }
+
+        for(const r of data.rows){
+          const item = createCardFromRow(r);
+          ordersContainer.appendChild(item);
+        }
+
+      }catch(err){
+        if(err && err.name === 'AbortError') return;
+        hideLoading(); ordersContainer.innerHTML=''; showError(err && err.message ? err.message : 'Network error');
+      }
+    }
+
+    // debounce/search/controls
+    function debounce(fn,wait){ let t=null; return function(...args){ if(t) clearTimeout(t); t = setTimeout(()=>{ fn.apply(this, args); }, wait); }; }
+    const doSearch = debounce((v)=>{ currentQuery = v.trim(); fetchAndRenderOrders(currentQuery); }, 420);
+    searchInput.addEventListener('input', (e)=>{ doSearch(e.target.value); });
+    refreshBtn.addEventListener('click',(e)=>{ e.preventDefault(); fetchAndRenderOrders(currentQuery); });
+    orderAgainBtn.addEventListener('click',(e)=>{ window.location.href = '/order-suntik-sosmed'; });
+
+    // --- DETAIL MODAL (compact) ---
+    function renderDetailModalContent(row){
+      detailModalContent.innerHTML = '';
+      if(!row){
+        const d = document.createElement('div'); d.className='detail-row';
+        const lbl = document.createElement('div'); lbl.className='label'; lbl.textContent='Info:';
+        const val = document.createElement('div'); val.className='value'; val.textContent='Tidak ada data.';
+        d.appendChild(lbl); d.appendChild(val);
+        detailModalContent.appendChild(d);
+        return;
+      }
+
+      // build list of label/value pairs
+      const fields = [
+        ['ID', pickField(row, ['orderId','orderid','order_id','id','invoice','trx','trx_id','no','col3'])],
+        ['Layanan', pickField(row, ['service','layanan','service_name','nama','paket','product','col4'])],
+        ['Jumlah', pickField(row, ['jumlah','quantity','qty','amount','count','total','col10','j'])],
+        ['Target', pickField(row, ['target','link','url','target_url','username','account','col9','i','col8'])],
+        ['Harga', pickField(row, ['price','harga','amount','total','col5'])],
+        ['Tanggal', pickField(row, ['timestamp','date','waktu','created_at','createdAt','time','col8'])],
+        ['Jumlah awal', pickField(row, ['initial','initial_amount','jumlah_awal','start_amount','col13_initial','col13_prev'])],
+        ['Jumlah akhir', pickField(row, ['col13','final','final_amount','jumlah_akhir','remaining'])],
+        ['Status', pickField(row, ['status','stat','state','col6'])]
+      ];
+
+      fields.forEach(([label, value])=>{
+        const rowEl = document.createElement('div');
+        rowEl.className = 'detail-row';
+        const lbl = document.createElement('div'); lbl.className='label'; lbl.textContent = label + ' :';
+        const val = document.createElement('div'); val.className='value';
+        const empty = (value === null || value === undefined || String(value).trim() === '');
+        if(label === 'Tanggal' && !empty){
+          val.textContent = formatDateOnlyForUI(value);
+        } else {
+          val.textContent = empty ? '' : String(value);
+        }
+        rowEl.appendChild(lbl); rowEl.appendChild(val);
+        detailModalContent.appendChild(rowEl);
+      });
+    }
+
+    function openDetailModalFromRow(row){
+      renderDetailModalContent(row);
+      detailModalOverlay.classList.add('active');
+      detailModalOverlay.setAttribute('aria-hidden','false');
+    }
+    function closeDetailModal(){
+      detailModalOverlay.classList.remove('active');
+      detailModalOverlay.setAttribute('aria-hidden','true');
+      detailModalContent.innerHTML = '';
+    }
+    if(detailCloseBtn) detailCloseBtn.addEventListener('click', (e)=>{ e.preventDefault(); closeDetailModal(); });
+    detailModalOverlay.addEventListener('click', (e)=>{ if(e.target === detailModalOverlay) closeDetailModal(); });
+
+    // ID modal utils
+    let _currentIdRow = null;
+    function openIdModalFromRow(row){
+      _currentIdRow = row || null;
+      const idVal = _currentIdRow ? pickField(_currentIdRow, ['orderId','orderid','id','invoice','trx','trx_id','no','col3']) : '';
+      idModalDesc.textContent = idVal || '-';
+      idCopiedInfo.style.display = 'none';
+      idModalOverlay.classList.add('active');
+      idModalOverlay.setAttribute('aria-hidden','false');
+    }
+    function closeIdModal(){ _currentIdRow = null; idModalOverlay.classList.remove('active'); idModalOverlay.setAttribute('aria-hidden','true'); }
+    if(idCloseBtn) idCloseBtn.addEventListener('click', (e)=>{ e.preventDefault(); closeIdModal(); });
+    if(idCopyBtn) idCopyBtn.addEventListener('click', async (e)=>{ e.preventDefault(); if(!_currentIdRow) return; const idVal = pickField(_currentIdRow, ['orderId','orderid','id','invoice','trx','trx_id','no','col3']) || ''; if(!idVal) return; try{ await navigator.clipboard.writeText(String(idVal)); idCopiedInfo.style.display = 'block'; setTimeout(()=>{ idCopiedInfo.style.display = 'none'; },1400);}catch(err){ fallbackCopy(String(idVal)); } });
+
+    // refill modal helpers using previous functions (renderRefillModalContent, openRefillModalFromRow, closeRefillModal)
+    let _currentRefillContext = null;
+    function openRefillModalFromRow(row){
+      _currentRefillContext = row || null;
+      renderRefillModalContent(row);
+      refillModalOverlay.classList.add('active');
+      refillModalOverlay.setAttribute('aria-hidden','false');
+      if(refillModalBox) refillModalBox.scrollTop = 0;
+    }
+    function closeRefillModal(){ _currentRefillContext = null; refillModalOverlay.classList.remove('active'); refillModalOverlay.setAttribute('aria-hidden','true'); }
+    refillModalOverlay.addEventListener('click', (e)=>{ if(e.target === refillModalOverlay) closeRefillModal(); });
+
+    // floating action button (single)
+    if(refillActionFab) refillActionFab.addEventListener('click', async (e)=>{
+      e.preventDefault();
+      if(!_currentRefillContext) return alert('Tidak ada konteks refill.');
+      const orderId = pickField(_currentRefillContext, ['orderId','orderid','id','col3']) || '';
+      if(!orderId) return alert('Tidak dapat menemukan ID order untuk refill.');
+      refillActionFab.disabled = true;
+      try{
+        const payload = { id_order: String(orderId) };
+        const resp = await fetch('/api/medanpedia/refill',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        if(!resp.ok){
+          let t = 'HTTP '+resp.status;
+          try{ const j = await resp.json().catch(()=>null); if(j && (j.msg||j.message)) t = j.msg || j.message; }catch(e){}
+          alert('Refill gagal: '+t); return;
+        }
+        const json = await resp.json().catch(()=>null);
+        if(!json || json.status === false){ const msg=(json && (json.msg||json.message))? (json.msg||json.message) : 'Refill gagal (respon tidak valid).'; alert('Refill gagal: '+msg); return; }
+        alert((json && json.msg) ? json.msg : 'Permintaan refill berhasil.');
+        closeRefillModal();
+        try{ fetchAndRenderOrders(currentQuery || ''); }catch(err){ console.warn('refresh after refill failed',err); }
+      }catch(err){
+        console.error('[refill] error',err);
+        alert('Gagal mengirim refill: ' + (err && err.message ? err.message : 'network error'));
+      }finally{
+        refillActionFab.disabled = false;
+      }
+    });
+
+    if(refillHeaderIcon) refillHeaderIcon.addEventListener('click', (e)=>{
+      e.preventDefault();
+      if(!_currentRefillContext) return;
+      renderRefillModalContent(_currentRefillContext);
+      refillHeaderIcon.classList.add('pulse');
+      setTimeout(()=>{ refillHeaderIcon.classList.remove('pulse'); },220);
+    });
+
+    // init
+    window.addEventListener('load', async ()=>{
+      setTimeout(()=>{ closeSidebar(); hideProfileDropdown(); },150);
+      await mustBeAuthenticated();
+      fetchAndRenderOrders('');
+    });
+
+    // Accessibility: Esc closes modals
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        if(refillModalOverlay && refillModalOverlay.classList.contains('active')) closeRefillModal();
+        if(detailModalOverlay && detailModalOverlay.classList.contains('active')) closeDetailModal();
+        if(idModalOverlay && idModalOverlay.classList.contains('active')) closeIdModal();
+      }
+    });
+
+  </script>
+</body>
+</html>

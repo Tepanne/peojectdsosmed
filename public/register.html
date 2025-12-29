@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7fbf9}
+    .card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 6px 18px rgba(10,20,30,0.06);width:340px}
+    h2{margin:0 0 12px;font-size:20px}
+    label{display:block;margin:8px 0;font-size:14px}
+    input{width:100%;padding:8px 10px;border:1px solid #e3e8ee;border-radius:8px}
+    .actions{margin-top:14px;display:flex;gap:8px;align-items:center}
+    button{flex:1;padding:10px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:600;cursor:pointer}
+    .link{font-size:13px;text-align:center;margin-top:12px;color:#666}
+    .error{background:#fff4e5;color:#7a4a00;padding:8px;border-radius:8px;margin-bottom:8px;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Daftar Akun</h2>
+    <div id="msg"></div>
+    <form method="POST" action="/register" id="regForm">
+      <label>Username
+        <input name="username" required minlength="3" />
+      </label>
+      <label>Password
+        <input name="password" type="password" required minlength="4" />
+      </label>
+      <label>Ulangi Password
+        <input name="password2" type="password" required minlength="4" />
+      </label>
+      <div class="actions">
+        <button type="submit">Daftar</button>
+      </div>
+    </form>
+    <div class="link">
+      Sudah punya akun? <a href="/login">Login</a>
+    </div>
+  </div>
+
+  <script>
+    // validasi sisi-klien untuk mismatch password (biar UX enak)
+    const form = document.getElementById('regForm');
+    const msg = document.getElementById('msg');
+    form.addEventListener('submit', (e) => {
+      const p = form.password.value;
+      const p2 = form.password2.value;
+      if (p !== p2) {
+        e.preventDefault();
+        msg.innerHTML = '<div class="error">Password tidak sama. Cek lagi ya.</div>';
+      }
+    });
+
+    // query param error handling (optional)
+    const params = new URLSearchParams(location.search);
+    if (params.get('error') === '2') {
+      msg.innerHTML = '<div class="error">Password & ulangi password tidak cocok.</div>';
+    } else if (params.get('error') === '3') {
+      msg.innerHTML = '<div class="error">Username sudah dipakai, coba yang lain.</div>';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Panel — Layanan Nokos Virtusim</title>
+
+  <!-- Iconify -->
+  <script src="https://code.iconify.design/2/2.2.1/iconify.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --primary: #935EB2;
+      --sidebar-bg: #7D54BB;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; margin:0; padding:0; }
+    html, body { height:100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      font-size:14px; font-weight:600;
+      background:var(--bg); color:var(--primary);
+      min-height:100vh; display:flex; flex-direction:column; align-items:center;
+      padding-top:16px; padding-bottom:20px; overflow-x:hidden;
+    }
+
+    /* Prevent background scroll when modal is open */
+    body.modal-open { overflow: hidden; }
+
+    /* Top header */
+    .top-header {
+      width:100%; max-width:1000px;
+      height: 60px;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:0 16px; margin-bottom:16px; position:sticky; top:0;
+      background:var(--bg); z-index:1080;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .top-left { display:flex; align-items:center; gap:8px; color:var(--primary); font-weight:600; font-size:16px; cursor:pointer; }
+    .top-right { display:flex; align-items:center; gap:12px; }
+    .user-icon-wrapper { width:36px; height:36px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; }
+    .btn { background:var(--primary); color:var(--white); border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:600; }
+
+    /* Sidebar */
+    .sidebar {
+      position:fixed; top:0; left:0; bottom:0; width:300px; background:var(--sidebar-bg);
+      z-index:1200; transition:transform .32s cubic-bezier(.2,.9,.2,1); padding:20px 16px;
+      box-shadow:2px 0 8px rgba(0,0,0,0.2); overflow-y:auto; -webkit-overflow-scrolling:touch;
+      display:flex; flex-direction:column; gap:1px; transform:translateX(-100%); will-change:transform;
+    }
+    .sidebar.active { transform:translateX(0); }
+    .sidebar-logo { width:100%; max-width:180px; margin-bottom:10px; display:block; }
+    .sidebar-menu-title { color:white; font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+    .sidebar-menu-item { color:white; text-decoration:none; padding:12px 16px; border-radius:8px; display:block; margin-bottom:8px; font-size:14px; font-weight:600; transition:background .18s, transform .12s; }
+    .sidebar-menu-item:hover { background: rgba(255,255,255,0.08); transform:translateX(4px); }
+    .sidebar-menu-item.active { background: rgba(255,255,255,0.12); position:relative; }
+    .sidebar-menu-item.active::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:white; opacity:0.8; border-top-right-radius:4px; border-bottom-right-radius:4px; }
+    .sidebar-overlay { position:fixed; inset:0; background: rgba(0,0,0,0.5); z-index:1100; display:none; }
+    .sidebar-overlay.active { display:block; }
+
+    /* Main page */
+    .dashboard-title { font-size:22px; font-weight:700; color:var(--primary); width:100%; max-width:1000px; padding:0 16px; margin-bottom:12px; text-align:left; }
+
+    .container { display:flex; flex-direction:column; align-items:center; width:100%; max-width:1000px; gap:16px; padding:0 16px; }
+
+    .api-key-panel {
+      width:100%;
+      max-width:720px;
+      background:#fff;
+      border-radius:10px;
+      padding:10px 12px;
+      border:1px dashed rgba(0,0,0,0.06);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-bottom:2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .api-key-panel .hint { font-size:13px; color:#666; font-weight:600; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .api-key-input { flex:1; min-width:0; height:36px; padding:0 10px; border:1px solid var(--primary); border-radius:6px; font-size:13px; font-weight:600; color:var(--primary); }
+    .api-key-btn { height:36px; padding:0 12px; border-radius:6px; background:linear-gradient(to bottom,#C2A2D5 0%, #935EB2 100%); color:#fff; border:none; cursor:pointer; font-weight:700; }
+
+    .card-add { width:100%; max-width:460px; background:white; border-radius:12px; padding:16px; display:flex; flex-direction:column; min-height:200px; border:1px solid var(--primary); gap:8px; }
+    .input { width:100%; height:40px; padding:0 12px; border:1px solid var(--primary); border-radius:6px; font-size:14px; font-weight:600; color:var(--primary); margin-bottom:0; }
+    #btnAddService { width:100%; height:44px; background:linear-gradient(to bottom,#C2A2D5 0%, #935EB2 100%); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; margin-top:auto; }
+
+    .row { display:flex; gap:8px; width:100%; align-items:center; }
+    .col { flex:1; min-width:0; }
+
+    .logo-preview { width:64px; height:40px; border:1px solid #eee; border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; }
+    .logo-preview img { width:100%; height:100%; object-fit:contain; }
+
+    .search-wrapper { width:100%; max-width:460px; height:44px; position:relative; }
+    #q { width:100%; height:100%; padding:0 40px 0 16px; background:var(--primary); color:var(--white); border:none; border-radius:8px; font-size:14px; font-weight:600; }
+    #q::placeholder { color:white !important; opacity:1 !important; }
+    .search-icon { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:white; font-size:18px; }
+
+    .card-list { width:100%; max-width:720px; background:white; border-radius:12px; padding:16px; display:flex; flex-direction:column; }
+    .service-list { display:flex; flex-direction:column; gap:16px; width:100%; }
+    .service-card { width:100%; background:white; border:1px solid #eee; border-radius:10px; padding:16px; display:flex; flex-direction:column; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    .service-field { display:flex; align-items:center; margin-bottom:12px; gap:8px; }
+    .service-field label { flex:0 0 100px; color:var(--primary); font-weight:700; font-size:13px; text-align:left; }
+    .value-input { flex:1; min-width:0; height:36px; padding:0 10px; border:1px solid var(--primary); border-radius:6px; font-size:13px; font-weight:600; color:var(--primary); }
+
+    .btn-small { flex:0 0 auto; height:36px; background:linear-gradient(to bottom,#C2A2D5 0%, #935EB2 100%); color:white; border:none; border-radius:6px; cursor:pointer; padding:0 10px; font-weight:600; font-size:13px; white-space:nowrap; }
+    .country-list { margin-top:8px; border-top:1px dashed #eee; padding-top:8px; }
+    .country-item { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #fafafa; }
+    .error { color:#d04545; font-weight:600; margin-top:12px; display:none; width:100%; max-width:460px; text-align:center; }
+
+    /* ===== Modal popup (custom) ===== */
+    .renzo-modal-backdrop {
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:1300;
+      padding:20px; /* ensures modal not flush to screen edges on small devices */
+    }
+
+    .renzo-modal {
+      width:100%;
+      max-width:720px;
+      background:#fff;
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      font-weight:600;
+      color:var(--primary);
+      max-height:80vh;
+      overflow:hidden; /* important: child .modal-body scrolls */
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .renzo-modal .modal-header {
+      padding:16px;
+      padding-bottom:8px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fff;
+    }
+    .renzo-modal h3 { margin:0; font-size:18px; }
+
+    /* body area: will scroll if content too tall */
+    .renzo-modal .modal-body {
+      padding:12px 16px;
+      overflow:auto;
+      flex:1 1 auto;
+      background:#fff;
+    }
+
+    /* actions area: fixed under modal-body, not scrolled */
+    .renzo-modal .actions {
+      padding:12px 16px;
+      border-top: 1px solid #f0f0f0;
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+      background:#fff;
+      flex:0 0 auto;
+    }
+
+    .renzo-modal .btn { padding:8px 12px; border-radius:8px; cursor:pointer; border:none; font-weight:700; }
+    .renzo-modal .btn-close { background: #ddd; color:#333; }
+    .renzo-modal .btn-ok { background: linear-gradient(to bottom,#C2A2D5 0%, #935EB2 100%); color:white; }
+
+    /* modal inner components */
+    .modal-search-input {
+      width:100%;
+      box-sizing:border-box;
+      height:40px;
+      padding:8px 12px;
+      border-radius:8px;
+      border:1px solid #e6e6e6;
+      font-weight:700;
+      margin-bottom:8px;
+      background: #fff;
+      color: var(--primary);
+    }
+    .modal-services-container {
+      overflow:auto;
+      padding:6px;
+      border-radius:6px;
+      background:#fff;
+      max-height:60vh;
+      width:100%;
+      box-sizing:border-box;
+    }
+    .modal-service-item {
+      padding:8px;
+      border-bottom:1px solid #f0f0f0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    @media (max-width:480px) {
+      .renzo-modal { max-width: 100%; }
+      .renzo-modal .modal-header, .renzo-modal .actions { padding-left:12px; padding-right:12px; }
+      .row { flex-direction:column; align-items:stretch; }
+      .logo-preview { width:100%; height:120px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <img src="assets/renzo.png" alt="Renzo Logo" class="sidebar-logo" onerror="this.style.display='none'">
+    <div class="sidebar-menu-title">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:20px; color:white;"></span>
+      Menu
+    </div>
+    <a href="/penghasilan" class="sidebar-menu-item">Penghasilan</a>
+    <a href="/admin" class="sidebar-menu-item">Setting User</a>
+    <a href="/adminnokos" class="sidebar-menu-item">Layanan Nokos Ada OTP</a>
+    <a href="/virtusimservice" class="sidebar-menu-item active">Layanan Nokos Virtusim</a>
+    <a href="/adminsuntik" class="sidebar-menu-item">Layanan Suntik</a>
+    <a href="/adminriwayatorder" class="sidebar-menu-item">Riwayat Order Layanan</a>
+        <a href="/admincustomerservice" class="sidebar-menu-item">Customer Services</a>
+    <a href="/adminedittext" class="sidebar-menu-item">Edit Teks</a>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Top header -->
+  <div class="top-header">
+    <div class="top-left" id="hamburgerArea" role="button" aria-pressed="false" tabindex="0">
+      <span class="iconify" data-icon="mdi:menu" style="font-size:20px; cursor:pointer;" id="hamburgerIcon"></span>
+      <span>Menu</span>
+    </div>
+    <div class="top-right">
+      <div class="user-icon-wrapper">
+        <span class="iconify" data-icon="mdi:account" style="font-size: 20px; color: white;"></span>
+      </div>
+      <a href="/login" style="text-decoration:none"><button class="btn">Logout</button></a>
+    </div>
+  </div>
+
+  <h1 class="dashboard-title">Layanan Nokos — Virtusim</h1>
+
+  <div class="container">
+    <!-- VIRTUSIM API Key panel -->
+    <div class="api-key-panel" id="apiKeyPanel" title="Hanya admin boleh mengubah API key. Tekan Alt+K untuk fokus ke input.">
+      <div class="hint">Virtusim API Key (admin only):</div>
+      <input id="virtusimKeyInput" class="api-key-input" placeholder="Kosongkan untuk menghapus" />
+      <button id="virtusimKeySaveBtn" class="api-key-btn">Simpan API Key</button>
+    </div>
+
+    <!-- Form: Service ID, Profit, Link Logo (+ preview) -->
+    <div class="card-add" role="form" aria-label="Tambah layanan Virtusim">
+      <div class="row">
+        <div class="col">
+          <input id="newServiceSvcId" class="input" placeholder="Service ID" aria-label="Service ID" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <input id="newProfit" class="input" placeholder="Profit" aria-label="Profit" />
+        </div>
+        <div style="width:12px"></div>
+        <div style="width:64px" aria-hidden="true"></div>
+      </div>
+
+      <div class="row" style="align-items:flex-start;">
+        <div class="col">
+          <input id="newServiceLogo" class="input" placeholder="Link Logo" aria-label="Link Logo" />
+        </div>
+        <div class="logo-preview" id="logoPreview" title="Preview logo" aria-hidden="true">
+          <span style="color:#999;font-weight:700;font-size:12px">Logo</span>
+        </div>
+      </div>
+
+      <button id="btnAddService">Tambah</button>
+      <div class="note">Catatan: Country ID dipilih melalui tombol "Lihat Layanan" — tidak ada input country di form.</div>
+    </div>
+
+    <div class="search-wrapper">
+      <input id="q" placeholder="Cari ID Layanan atau Negara, lalu tekan Enter" />
+      <span class="search-icon iconify" data-icon="mdi:magnify"></span>
+    </div>
+
+    <div class="card-list">
+      <div id="serviceList" class="service-list">
+        <div class="service-card empty">
+          <div class="label">Memuat data...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+  </div>
+
+  <!-- Custom popup modal (structure: header, body, actions) -->
+  <div class="renzo-modal-backdrop" id="renzoModalBackdrop" aria-hidden="true">
+    <div class="renzo-modal" role="dialog" aria-modal="true" id="renzoModal">
+      <div class="modal-header">
+        <h3 id="renzoModalTitle">Notifikasi</h3>
+      </div>
+
+      <!-- modal-body is the scrollable area -->
+      <div class="modal-body" id="renzoModalBody">
+        <p id="renzoModalMessage">Pesan...</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-close" id="renzoModalClose">Tutup</button>
+        <button class="btn btn-ok" id="renzoModalOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Basic UI helpers ----------
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const hamburgerArea = document.getElementById('hamburgerArea');
+
+    function openSidebar() {
+      sidebar.classList.add('active');
+      sidebar.setAttribute('aria-hidden', 'false');
+      sidebarOverlay.classList.add('active');
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('active');
+      sidebar.setAttribute('aria-hidden', 'true');
+      sidebarOverlay.classList.remove('active');
+    }
+    function toggleSidebar() {
+      if (sidebar.classList.contains('active')) closeSidebar(); else openSidebar();
+    }
+    hamburgerArea && hamburgerArea.addEventListener('click', toggleSidebar);
+    sidebarOverlay && sidebarOverlay.addEventListener('click', closeSidebar);
+    window.addEventListener('keydown', (e) => {
+      if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'm') { e.preventDefault(); toggleSidebar(); }
+      if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        const el = document.getElementById('virtusimKeyInput'); if (el) { e.preventDefault(); el.focus(); el.select && el.select(); }
+      }
+    });
+    window.addEventListener('load', () => { setTimeout(closeSidebar, 350); });
+
+    // ---------- Modal helpers ----------
+    const renzoBackdrop = document.getElementById('renzoModalBackdrop');
+    const renzoModalBody = document.getElementById('renzoModalBody');
+    const renzoModalTitle = document.getElementById('renzoModalTitle');
+    const renzoOk = document.getElementById('renzoModalOk');
+    const renzoClose = document.getElementById('renzoModalClose');
+
+    function showModal(title, content, onOk) {
+      renzoModalTitle.textContent = title || 'Notifikasi';
+      if (typeof content === 'string') {
+        renzoModalBody.innerHTML = '<p style="margin:0;color:#444;font-weight:600;">' + escapeHtml(content) + '</p>';
+      } else if (content instanceof Node) {
+        renzoModalBody.innerHTML = '';
+        renzoModalBody.appendChild(content);
+      } else if (content && content.html) {
+        renzoModalBody.innerHTML = content.value || '';
+      } else {
+        renzoModalBody.innerHTML = '<p style="margin:0;color:#444;font-weight:600;">Pesan...</p>';
+      }
+
+      renzoBackdrop.style.display = 'flex';
+      renzoBackdrop.setAttribute('aria-hidden','false');
+      document.body.classList.add('modal-open');
+
+      setTimeout(() => {
+        const focusable = renzoModalBody.querySelector('input, button, [tabindex]:not([tabindex="-1"])');
+        if (focusable) focusable.focus();
+      }, 50);
+
+      renzoOk.onclick = null;
+      renzoClose.onclick = null;
+
+      function cleanup() {
+        renzoBackdrop.style.display = 'none';
+        renzoBackdrop.setAttribute('aria-hidden','true');
+        document.body.classList.remove('modal-open');
+        renzoOk.onclick = null;
+        renzoClose.onclick = null;
+      }
+
+      renzoOk.onclick = () => { cleanup(); if (typeof onOk === 'function') onOk(); };
+      renzoClose.onclick = () => { cleanup(); };
+
+      renzoBackdrop.onclick = (ev) => { if (ev.target === renzoBackdrop) cleanup(); };
+    }
+
+    function escapeHtml(text){
+      return (text||'').toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    // ---------- Page elements ----------
+    const virtusimKeyInput = document.getElementById('virtusimKeyInput');
+    const virtusimKeySaveBtn = document.getElementById('virtusimKeySaveBtn');
+    const btnAddService = document.getElementById('btnAddService');
+    const newServiceSvcId = document.getElementById('newServiceSvcId');
+    const newProfit = document.getElementById('newProfit');
+    const newServiceLogo = document.getElementById('newServiceLogo');
+    const logoPreview = document.getElementById('logoPreview');
+    const qInput = document.getElementById('q');
+    const serviceList = document.getElementById('serviceList');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // pending metadata filled from modal when clicking "Pakai id"
+    window.__virtusim_pendingName = '';
+    window.__virtusim_pendingCountry = '';
+    window.__virtusim_pendingPrice = '';
+
+    // show logo preview when link changes
+    function updateLogoPreview(url) {
+      const preview = logoPreview;
+      preview.innerHTML = '';
+      if (!url) {
+        preview.innerHTML = '<span style="color:#999;font-weight:700;font-size:12px">Logo</span>';
+        return;
+      }
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'logo';
+      img.onload = () => {};
+      img.onerror = () => {
+        preview.innerHTML = '<span style="color:#999;font-weight:700;font-size:12px">Invalid</span>';
+      };
+      preview.appendChild(img);
+    }
+    newServiceLogo.addEventListener('input', (e) => updateLogoPreview(e.target.value.trim()));
+
+    // load/save virtusim key (best-effort)
+    async function loadVirtusimKey(){
+      if(!virtusimKeyInput) return;
+      try{
+        const r = await fetch('/admin/virtusim-key', { method:'GET', credentials:'same-origin' });
+        if(!r.ok) return;
+        const j = await r.json().catch(()=>null);
+        if(j && j.ok) virtusimKeyInput.value = j.key || '';
+      }catch(e){ console.debug('loadVirtusimKey failed', e && e.message); }
+    }
+    async function saveVirtusimKey(){
+      if(!virtusimKeyInput) return;
+      const key = virtusimKeyInput.value.trim();
+      try{
+        const r = await fetch('/admin/virtusim-key', {
+          method:'POST', credentials:'same-origin',
+          headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ key })
+        });
+        if(r.status === 401 || r.status === 403){ showModal('Gagal', 'Akses ditolak. Anda perlu login sebagai admin.'); return; }
+        const j = await r.json().catch(()=>({}));
+        if(j && j.ok) showModal('Sukses', 'Virtusim API key tersimpan.'); else showModal('Gagal', 'Simpan key gagal: ' + (j && (j.message || j.error) || 'server'));
+      }catch(e){ showModal('Error', e && e.message || 'Network error'); }
+    }
+    virtusimKeySaveBtn && virtusimKeySaveBtn.addEventListener('click', saveVirtusimKey);
+
+    // remove placeholder after load
+    window.addEventListener('load', () => { loadVirtusimKey(); setTimeout(() => { const empty = serviceList && serviceList.querySelector('.service-card.empty'); if (empty) empty.remove(); }, 350); });
+
+    // Search in main list (client-side)
+    qInput && qInput.addEventListener('input', () => {
+      const q = (qInput.value || '').trim().toLowerCase();
+      const cards = Array.from(serviceList.children);
+      cards.forEach(c => {
+        const txt = (c.textContent || '').toLowerCase();
+        c.style.display = (!q || txt.includes(q)) ? '' : 'none';
+      });
+    });
+
+    // ---------- Countries & services rendering & viewer ----------
+    (function(){
+      function createCountryCard(c) {
+        const node = document.createElement('div');
+        node.className = 'service-card';
+        const left = document.createElement('div');
+        left.style.display = 'flex';
+        left.style.alignItems = 'center';
+        left.style.gap = '12px';
+
+        const img = document.createElement('img');
+        img.src = c.img_link || '';
+        img.alt = c.country_name || 'logo';
+        img.style.width = '64px';
+        img.style.height = '48px';
+        img.style.objectFit = 'contain';
+        img.style.borderRadius = '6px';
+        img.onerror = function(){
+          const fb = document.createElement('div');
+          fb.className = 'logo-fallback';
+          fb.textContent = c.country_code || '-';
+          fb.style.width = '64px';
+          fb.style.height = '48px';
+          fb.style.display = 'flex';
+          fb.style.alignItems = 'center';
+          fb.style.justifyContent = 'center';
+          fb.style.background = '#fafafa';
+          fb.style.color = '#888';
+          fb.style.borderRadius = '6px';
+          img.replaceWith(fb);
+        };
+
+        const info = document.createElement('div');
+        info.style.display = 'flex';
+        info.style.flexDirection = 'column';
+        info.style.gap = '6px';
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.style.color = 'var(--primary)';
+        title.textContent = `${c.country_name || '(nama kosong)'} (id: ${c.id || '-'})`;
+
+        const subtitle = document.createElement('div');
+        subtitle.style.fontSize = '13px';
+        subtitle.style.color = '#666';
+        subtitle.textContent = `Kode: ${c.country_code || '-'}`;
+
+        info.appendChild(title);
+        info.appendChild(subtitle);
+
+        left.appendChild(img);
+        left.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.flexDirection = 'column';
+        actions.style.gap = '8px';
+        actions.style.marginLeft = 'auto';
+
+        const btnView = document.createElement('button');
+        btnView.className = 'btn-small';
+        btnView.textContent = 'Lihat Layanan';
+        btnView.onclick = () => viewServicesForCountry(c.country_name || c.country_code || c.id || c.country, c.country_name || c.country);
+
+        actions.appendChild(btnView);
+
+        const topRow = document.createElement('div');
+        topRow.style.display = 'flex';
+        topRow.style.alignItems = 'center';
+        topRow.appendChild(left);
+        topRow.appendChild(actions);
+
+        node.appendChild(topRow);
+        return node;
+      }
+
+      async function fetchCountriesAndRender() {
+        const serviceListEl = document.getElementById('serviceList');
+        serviceListEl.innerHTML = '<div class="service-card empty"><div class="label">Memuat data negara...</div></div>';
+        try {
+          const res = await fetch('/api/virtusim/countries', { method:'GET', credentials:'same-origin' });
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              serviceListEl.innerHTML = '<div class="service-card"><div class="label">Akses ditolak. Login sebagai admin diperlukan.</div></div>';
+              return;
+            }
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Gagal memuat daftar negara (server error).</div></div>';
+            return;
+          }
+          const j = await res.json().catch(()=>null);
+          if (!j || !j.ok) {
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Respons tidak valid dari server.</div></div>';
+            return;
+          }
+          const list = Array.isArray(j.data) ? j.data : [];
+          if (list.length === 0) {
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Tidak ada negara ditemukan.</div></div>';
+            return;
+          }
+
+          serviceListEl.innerHTML = '';
+          list.forEach(c => serviceListEl.appendChild(createCountryCard(c)));
+        } catch (e) {
+          console.error('fetchCountries error', e);
+          serviceListEl.innerHTML = '<div class="service-card"><div class="label">Network error saat memuat negara.</div></div>';
+        }
+      }
+
+      // modal: show services for selected country
+      async function viewServicesForCountry(countryId, countryName) {
+        showModal('Memuat layanan', 'Sedang memuat layanan untuk ' + (countryName || countryId) + ' ...');
+
+        try {
+          const res = await fetch('/api/virtusim/services-proxy?country=' + encodeURIComponent(countryId), { method:'GET', credentials:'same-origin' });
+          if (!res.ok) {
+            const txt = await res.text().catch(()=>'' );
+            showModal('Gagal', `Gagal memuat layanan: ${res.status} ${txt}`);
+            return;
+          }
+          const j = await res.json().catch(()=>null);
+          if (!j || !j.ok) {
+            showModal('Gagal', 'Respons layanan tidak valid: ' + (j && (j.error || j.message) || 'unknown'));
+            return;
+          }
+
+          // j.data expected array of services (or wrapper). Try common shapes.
+          let services = [];
+          if (Array.isArray(j.data)) services = j.data;
+          else if (Array.isArray(j.data && j.data.data)) services = j.data.data;
+          else if (Array.isArray(j.services)) services = j.services;
+          else if (Array.isArray(j.data && j.data.services)) services = j.data.services;
+          else if (Array.isArray(j)) services = j;
+
+          if (!services || services.length === 0) {
+            showModal('Info', 'Tidak ada layanan ditemukan untuk negara ini.');
+            return;
+          }
+
+          // Build DOM for modal content
+          const wrapper = document.createElement('div');
+          wrapper.style.width = '100%';
+
+          const searchInput = document.createElement('input');
+          searchInput.className = 'modal-search-input';
+          searchInput.placeholder = 'Cari layanan atau ID...';
+          wrapper.appendChild(searchInput);
+
+          const listContainer = document.createElement('div');
+          listContainer.className = 'modal-services-container';
+
+          // normalize service objects — try to find id,name,price,tersedia,img_link from each item
+          services.forEach(s => {
+            // if s appears as simple array, try indices
+            const svc = {};
+            if (Array.isArray(s)) {
+              svc.id = s[0] || s[1] || '';
+              svc.name = s[1] || s[0] || '';
+              svc.price = s[2] || '';
+            } else {
+              svc.id = s.service_id || s.id || s[1] || s.country_service_id || s.service || '';
+              svc.name = s.service || s.name || s.service_name || s[0] || '';
+              svc.price = s.rate || s.price || s.cost || s[2] || '';
+              svc.tersedia = s.tersedia || s.available || s.stock || s[3] || '';
+              svc.img = s.img_link || s.image || s.logo || s.icon || '';
+            }
+
+            const item = document.createElement('div');
+            item.className = 'modal-service-item';
+            item.dataset.name = (svc.name || '').toLowerCase();
+            item.dataset.id = (String(svc.id || '')).toLowerCase();
+            if (svc.img) item.dataset.img = svc.img;
+
+            const left = document.createElement('div');
+            left.style.flex = '1';
+            left.style.minWidth = '0';
+            left.innerHTML = `<div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(String(svc.name||'-'))}</div>
+                              <div style="font-size:12px;color:#666;overflow:hidden;text-overflow:ellipsis">ID: ${escapeHtml(String(svc.id||'-'))}${svc.price ? ' • Harga: '+escapeHtml(String(svc.price)) : ''}${svc.tersedia ? ' • Tersedia: '+escapeHtml(String(svc.tersedia)) : ''}</div>`;
+
+            const right = document.createElement('div');
+            right.style.whiteSpace = 'nowrap';
+            right.style.flex = '0 0 auto';
+            const btn = document.createElement('button');
+            btn.className = 'btn-small';
+            btn.textContent = 'Pakai id';
+            btn.dataset.serviceId = String(svc.id || '');
+            btn.dataset.serviceName = String(svc.name || '');
+            btn.dataset.servicePrice = String(svc.price || '');
+            if (svc.img) btn.dataset.serviceImg = svc.img;
+
+            right.appendChild(btn);
+
+            item.appendChild(left);
+            item.appendChild(right);
+            listContainer.appendChild(item);
+
+            // on click "Pakai id": prefill form (Service ID + Link Logo), store pending metadata
+            btn.addEventListener('click', async () => {
+              try {
+                // Set pending metadata for next POST
+                window.__virtusim_pendingName = btn.dataset.serviceName || '';
+                window.__virtusim_pendingPrice = btn.dataset.servicePrice || '';
+                window.__virtusim_pendingCountry = countryId || '';
+
+                // Prefill visible inputs
+                if (newServiceSvcId) newServiceSvcId.value = String(btn.dataset.serviceId || '');
+                if (newServiceLogo && btn.dataset.serviceImg) {
+                  newServiceLogo.value = String(btn.dataset.serviceImg || '');
+                  updateLogoPreview(newServiceLogo.value.trim());
+                }
+
+                showModal('Dipilih', `Service ID ${escapeHtml(String(btn.dataset.serviceId || ''))} telah diisi ke form.`);
+              } catch (e) {
+                console.error('prefill error', e);
+                showModal('Error', 'Gagal melakukan prapengisian.');
+              }
+            });
+          });
+
+          wrapper.appendChild(listContainer);
+
+          // show modal with node
+          showModal(`Layanan — ${countryName || countryId}`, wrapper);
+
+          // search inside modal
+          searchInput.addEventListener('input', (ev) => {
+            const q = (ev.target.value || '').trim().toLowerCase();
+            const items = Array.from(listContainer.children);
+            if (!q) { items.forEach(it => it.style.display = ''); return; }
+            items.forEach(it => {
+              const name = it.dataset.name || '';
+              const id = it.dataset.id || '';
+              const visible = name.includes(q) || id.includes(q);
+              it.style.display = visible ? '' : 'none';
+            });
+          });
+
+        } catch (e) {
+          console.error('viewServicesForCountry error', e);
+          showModal('Error', 'Network error saat memuat layanan.');
+        }
+      }
+
+      // initial load countries
+      window.addEventListener('load', function(){ setTimeout(fetchCountriesAndRender, 200); });
+      async function fetchCountriesAndRender(){ /* declared earlier inside IIFE */ }
+      // Because fetchCountriesAndRender is declared above, ensure it's accessible: redefine here
+      async function fetchCountriesAndRender() {
+        const serviceListEl = document.getElementById('serviceList');
+        serviceListEl.innerHTML = '<div class="service-card empty"><div class="label">Memuat data negara...</div></div>';
+        try {
+          const res = await fetch('/api/virtusim/countries', { method:'GET', credentials:'same-origin' });
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              serviceListEl.innerHTML = '<div class="service-card"><div class="label">Akses ditolak. Login sebagai admin diperlukan.</div></div>';
+              return;
+            }
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Gagal memuat daftar negara (server error).</div></div>';
+            return;
+          }
+          const j = await res.json().catch(()=>null);
+          if (!j || !j.ok) {
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Respons tidak valid dari server.</div></div>';
+            return;
+          }
+          const list = Array.isArray(j.data) ? j.data : [];
+          if (list.length === 0) {
+            serviceListEl.innerHTML = '<div class="service-card"><div class="label">Tidak ada negara ditemukan.</div></div>';
+            return;
+          }
+          serviceListEl.innerHTML = '';
+          list.forEach(c => serviceListEl.appendChild(createCountryCard(c)));
+        } catch (e) {
+          console.error('fetchCountries error', e);
+          serviceListEl.innerHTML = '<div class="service-card"><div class="label">Network error saat memuat negara.</div></div>';
+        }
+      }
+    })();
+
+    // ---------- Add service -> POST to backend to save into sheet ----------
+    btnAddService && btnAddService.addEventListener('click', async () => {
+      const svc = (newServiceSvcId && newServiceSvcId.value || '').trim();
+      const profit = (newProfit && newProfit.value || '').trim();
+      const logo = (newServiceLogo && newServiceLogo.value || '').trim();
+
+      if (!svc) {
+        showModal('Perhatian', 'Isi kolom Service ID sebelum menekan Tambah.');
+        return;
+      }
+
+      // Build payload with pending metadata (set by modal when user clicked "Pakai id")
+      const payload = {
+        serviceId: svc,
+        name: (window.__virtusim_pendingName || '').trim(),
+        country: (window.__virtusim_pendingCountry || '').trim(),
+        price: (window.__virtusim_pendingPrice || '').trim(),
+        profit: profit,
+        logo: logo
+      };
+
+      // Optional: confirm before sending
+      showModal('Menyimpan', 'Sedang menyimpan layanan ke spreadsheet...', null);
+
+      try {
+        const res = await fetch('/api/virtusim/add-service', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const j = await res.json().catch(()=>null);
+        if (!res.ok || !j || !j.ok) {
+          const msg = (j && (j.message || j.error)) || `server ${res.status}`;
+          showModal('Gagal', 'Gagal menyimpan layanan: ' + msg);
+          return;
+        }
+
+        // success -> show modal and insert to UI list
+        showModal('Sukses', 'Layanan berhasil disimpan ke spreadsheet.', () => {
+          const node = document.createElement('div');
+          node.className = 'service-card';
+          node.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
+                              <div style="width:64px;height:48px;flex:0 0 auto;border-radius:6px;overflow:hidden;background:#fff;border:1px solid #eee">
+                                ${payload.logo ? `<img src="${escapeHtml(payload.logo)}" style="width:100%;height:100%;object-fit:contain"/>` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#999;font-weight:700">Logo</div>`}
+                              </div>
+                              <div style="flex:1">
+                                <div style="font-weight:700">ID: ${escapeHtml(payload.serviceId)} — ${escapeHtml(payload.name || '')}</div>
+                                <div style="font-size:13px;color:#555">Negara: ${escapeHtml(payload.country || '-') } • Harga: ${escapeHtml(payload.price || '-') } • Profit: ${escapeHtml(payload.profit || '-')}</div>
+                              </div>
+                            </div>`;
+          serviceList.insertBefore(node, serviceList.firstChild);
+
+          // clear inputs & pending
+          newServiceSvcId.value = '';
+          newProfit.value = '';
+          newServiceLogo.value = '';
+          updateLogoPreview('');
+          window.__virtusim_pendingName = '';
+          window.__virtusim_pendingCountry = '';
+          window.__virtusim_pendingPrice = '';
+        });
+
+      } catch (e) {
+        console.error('add-service POST error', e);
+        showModal('Error', 'Network error saat menyimpan layanan.');
+      }
+    });
+
+  </script>
+
+</body>
+</html>
